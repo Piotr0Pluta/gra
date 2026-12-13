@@ -700,13 +700,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GRA.Runtime::SpawnerBonusow
   tagBonusu: Bonus
-  predkoscBonusow: 8
   minimalnyOdstepCzasowy: 4
   maksymalnyOdstepCzasowy: 8
   limitDrogi: 2.5
   zRozpoczecia: 60
   zZnikniecia: -4
   konfiguracja: {fileID: 11400000, guid: 737c270223cb85d46a86ded750dc881c, type: 2}
+  spawnerKamieni: {fileID: 1357000003}
 --- !u!1 &1680193664
 GameObject:
   m_ObjectHideFlags: 0

@@ -364,10 +364,8 @@ namespace Game.Sceneria
                     continue;
                 }
 
-                Vector3 pozycja = tr.position;
-                // Losowy rozrzut pozycji
-                pozycja.x += Random.Range(-1.1f, 1.1f);
-                pozycja.z += Random.Range(-1.3f, 1.3f);
+                // Bez rozrzutu X/Z: punkt leży dokładnie na powierzchni terenu, a lekkie obniżenie Y zakopuje podstawę pnia.
+                Vector3 pozycja = tr.position - new Vector3(0f, 0.15f, 0f);
 
                 // Pomiń, jeśli drzewo wejdzie na drogę
                 if (Mathf.Abs(pozycja.x) < minimalneX)

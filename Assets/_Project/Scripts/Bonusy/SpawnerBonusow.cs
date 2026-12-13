@@ -8,7 +8,6 @@ using System.Collections.Generic;
 public class SpawnerBonusow : MonoBehaviour
 {
     public string tagBonusu = "Bonus";
-    public float predkoscBonusow = 8f;
     public float minimalnyOdstepCzasowy = 4f;
     public float maksymalnyOdstepCzasowy = 8f;
     public float limitDrogi = 2.5f;
@@ -16,6 +15,7 @@ public class SpawnerBonusow : MonoBehaviour
     public float zZnikniecia = -4f;
 
     [SerializeField] private Game.Data.KonfiguracjaBonusow konfiguracja;
+    [SerializeField] private SpawnerKamieni spawnerKamieni;
 
     private ObjectPool<BonusNaDrodze>[] pule;
     private RuchGracza gracz;
@@ -65,6 +65,19 @@ public class SpawnerBonusow : MonoBehaviour
     void Start()
     {
         gracz = FindAnyObjectByType<RuchGracza>();
+
+        if (spawnerKamieni == null)
+        {
+            spawnerKamieni = FindAnyObjectByType<SpawnerKamieni>();
+        }
+
+        if (spawnerKamieni == null)
+        {
+            Debug.LogError("SpawnerBonusow: Brak referencji do SpawnerKamieni - predkosc bonusow musi byc taka sama jak kamieni i terenu.", this);
+            enabled = false;
+            return;
+        }
+
         Reset();
     }
 
@@ -118,8 +131,8 @@ public class SpawnerBonusow : MonoBehaviour
 
     private void PrzesuwajBonusy()
     {
-        bool spowolnienie = gracz != null && gracz.Bonusy != null && gracz.Bonusy.SpowolnienieAktywne;
-        float predkosc = LogikaBonusow.PredkoscToru(predkoscBonusow, spowolnienie);
+        // Ta sama aktualna predkosc co kamienie i teren (uwzglednia spowolnienie).
+        float predkosc = spawnerKamieni.AktualnaPredkoscToru();
         float obrot = konfiguracja.PredkoscObrotu * Time.deltaTime;
 
         for (int i = aktywne.Count - 1; i >= 0; i--)
