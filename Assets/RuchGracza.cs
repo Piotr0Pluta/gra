@@ -10,16 +10,30 @@ public class RuchGracza : MonoBehaviour
     public int startoweZycia = LogikaGry.StartoweZycia;
     public string tagKamienia = "Kamien";
 
-    // Stan gry odczytywany przez HUD (licznik czasu i lista zyc)
+    // Stan gry odczytywany przez HUD i MenuGry
     public int Zycia { get; private set; }
     public float Czas { get; private set; }
+    public int Punkty { get; private set; }
     public bool KoniecGry { get; private set; }
 
     void Start()
     {
+        ResetStanu();
+    }
+
+    // Wywolywane na poczatku gry oraz przez przycisk "Rozpocznij ponownie"
+    public void ResetStanu()
+    {
         Zycia = startoweZycia;
         Czas = 0f;
+        Punkty = 0;
         KoniecGry = false;
+    }
+
+    // Punkt za kazdy kamien, ktory przelecial kolo gracza bez zderzenia
+    public void DodajPunkt()
+    {
+        Punkty = LogikaGry.PunktyZaOminietyKamien(Punkty);
     }
 
     void Update()

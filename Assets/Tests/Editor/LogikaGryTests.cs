@@ -95,6 +95,20 @@ namespace GRA.Tests
         }
 
         [Test]
+        public void Punkty_RosnaZKazdymOminietyKamieniem()
+        {
+            Assert.AreEqual(1, LogikaGry.PunktyZaOminietyKamien(0));
+            Assert.AreEqual(8, LogikaGry.PunktyZaOminietyKamien(7));
+        }
+
+        [Test]
+        public void TekstPunktow_ZawieraAktualnaLiczbe()
+        {
+            Assert.AreEqual("Punkty: 0", LogikaGry.TekstPunktow(0));
+            Assert.AreEqual("Punkty: 12", LogikaGry.TekstPunktow(12));
+        }
+
+        [Test]
         public void UtrataZycia_OdejmujeJednoZycie()
         {
             Assert.AreEqual(2, LogikaGry.UtrataZycia(3));

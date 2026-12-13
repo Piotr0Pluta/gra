@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using UnityEngine;
 
@@ -8,9 +9,9 @@ public static class LogikaGry
     public const int StartoweZycia = 3;
 
     // Wykrywanie zderzenia na podstawie srodka i skali kamienia.
-    // Celowo NIE uzywamy tu Collider.bounds - bounds świeżo utworzonego
-    // kolidera bywają puste do pierwszego kroku fizyki, co dawalo
-    // zderzenia "z daleka". Pozycja i skala transformu sa zawsze aktualne.
+    // Celowo NIE uzywamy tu Collider.bounds - bounds swiezego kolidera
+    // bywaja puste do pierwszego kroku fizyki, co dawalo zderzenia
+    // "z daleka". Pozycja i skala transformu sa zawsze aktualne.
     public static bool CzyZderzenieKamieniaZGraczem(
         Vector3 srodekKamienia,
         Vector3 skalaKamienia,
@@ -40,11 +41,9 @@ public static class LogikaGry
         float polowaSzerokosciGracza,
         float polowaDlugosciGracza)
     {
-        Vector3 srodek = obrysKamienia.center;
-        Vector3 rozmiar = obrysKamienia.size;
         return CzyZderzenieKamieniaZGraczem(
-            srodek,
-            rozmiar,
+            obrysKamienia.center,
+            obrysKamienia.size,
             xGracza,
             zGracza,
             polowaSzerokosciGracza,
@@ -61,13 +60,28 @@ public static class LogikaGry
         return aktualneZycia <= 0;
     }
 
-    // "01:07.3" - minuty:sekundy.dziesiate
+    public static int PunktyZaOminietyKamien(int aktualnePunkty)
+    {
+        return aktualnePunkty + 1;
+    }
+
+    public static string TekstPunktow(int aktualnePunkty)
+    {
+        return "Punkty: " + aktualnePunkty;
+    }
+
+    // "01:07.3" - minuty:sekundy.dziesiate (zawsze kropka dziesietna,
+    // niezaleznie od kultury systemu, np. polskiego przecinka)
     public static string FormatCzasu(float sekundy)
     {
         float clamped = Mathf.Max(0f, sekundy);
         int minuty = (int)(clamped / 60f);
         float resztaSekund = clamped - minuty * 60f;
-        return string.Format("{0:00}:{1:00.0}", minuty, resztaSekund);
+        return string.Format(
+            System.Globalization.CultureInfo.InvariantCulture,
+            "{0:00}:{1:00.0}",
+            minuty,
+            resztaSekund);
     }
 
     // Lista zyc w formie serduszek, np. "Zycia: ♥ ♥ ·" (kropka = stracone)

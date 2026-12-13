@@ -24,6 +24,12 @@ public class SpawnerKamieni : MonoBehaviour
     void Start()
     {
         gracz = FindAnyObjectByType<RuchGracza>();
+        Reset();
+    }
+
+    // Wywolywane przy starcie gry i przy "Rozpocznij ponownie"
+    public void Reset()
+    {
         WylosujOdstep();
     }
 
@@ -73,6 +79,11 @@ public class SpawnerKamieni : MonoBehaviour
 
             if (t.position.z <= zZnikniecia)
             {
+                // Kamien przelecial za gracza bez zderzenia - punkt do gry
+                if (gracz != null)
+                {
+                    gracz.DodajPunkt();
+                }
                 Destroy(kamien);
             }
         }

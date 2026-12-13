@@ -1,14 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Wyswietla na gorze ekranu licznik czasu przetrwania oraz liste zyc,
-// a po stracie wszystkich zyc - ekran konca gry.
+// Pasek na gorze ekranu z wlasnym tlem: lista zyc, punkty i czas gry.
 public class HUD : MonoBehaviour
 {
     private RuchGracza gracz;
-    private Text tekstCzasu;
     private Text tekstZyc;
-    private Text tekstKoncaGry;
+    private Text tekstPunktow;
+    private Text tekstuCzasu;
 
     void Start()
     {
@@ -17,18 +16,30 @@ public class HUD : MonoBehaviour
         GameObject canvasGO = new GameObject("CanvasGry", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = canvasGO.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 5;
 
         CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1080f, 1920f);
 
-        tekstCzasu = UtworzTekst(canvasGO.transform, "TekstCzasu",
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), 48, TextAnchor.MiddleCenter);
-        tekstZyc = UtworzTekst(canvasGO.transform, "TekstZyc",
-            new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -60f), 40, TextAnchor.MiddleLeft);
-        tekstKoncaGry = UtworzTekst(canvasGO.transform, "TekstKoncaGry",
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 64, TextAnchor.MiddleCenter);
-        tekstKoncaGry.gameObject.SetActive(false);
+        GameObject pasekGO = new GameObject("PasekGorny", typeof(Image));
+        RectTransform pasek = (RectTransform)pasekGO.transform;
+        pasek.SetParent(canvasGO.transform, false);
+        pasek.anchorMin = new Vector2(0f, 1f);
+        pasek.anchorMax = new Vector2(1f, 1f);
+        pasek.pivot = new Vector2(0.5f, 1f);
+        pasek.anchoredPosition = Vector2.zero;
+        pasek.sizeDelta = new Vector2(0f, 85f);
+
+        Image tlo = pasekGO.GetComponent<Image>();
+        tlo.color = new Color(0.05f, 0.05f, 0.08f, 0.85f);
+
+        tekstZyc = UtworzTekst(pasek, "TekstZyc",
+            new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(40f, 0f), 40, TextAnchor.MiddleLeft);
+        tekstPunktow = UtworzTekst(pasek, "TekstPunktow",
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 44, TextAnchor.MiddleCenter);
+        tekstuCzasu = UtworzTekst(pasek, "TekstCzasu",
+            new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-40f, 0f), 40, TextAnchor.MiddleRight);
     }
 
     void Update()
@@ -38,14 +49,9 @@ public class HUD : MonoBehaviour
             return;
         }
 
-        tekstCzasu.text = "Czas: " + LogikaGry.FormatCzasu(gracz.Czas);
         tekstZyc.text = LogikaGry.TekstZyc(gracz.Zycia, LogikaGry.StartoweZycia);
-
-        if (gracz.KoniecGry && !tekstKoncaGry.gameObject.activeSelf)
-        {
-            tekstKoncaGry.gameObject.SetActive(true);
-            tekstKoncaGry.text = "Koniec gry!\nPrzetrwales: " + LogikaGry.FormatCzasu(gracz.Czas);
-        }
+        tekstPunktow.text = LogikaGry.TekstPunktow(gracz.Punkty);
+        tekstuCzasu.text = "Czas: " + LogikaGry.FormatCzasu(gracz.Czas);
     }
 
     private Text UtworzTekst(
@@ -64,7 +70,7 @@ public class HUD : MonoBehaviour
         rect.anchorMax = kotwica;
         rect.pivot = pivot;
         rect.anchoredPosition = pozycja;
-        rect.sizeDelta = new Vector2(800f, rozmiarFontu + 40f);
+        rect.sizeDelta = new Vector2(500f, rozmiarFontu + 40f);
 
         Text tekst = go.GetComponent<Text>();
         tekst.font = PobierzCzcionke();
