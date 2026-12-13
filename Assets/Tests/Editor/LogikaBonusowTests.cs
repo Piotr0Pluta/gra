@@ -109,5 +109,41 @@ namespace GRA.Tests
             Assert.AreEqual(38, LogikaBonusow.LiczbaPodkrokowRuchu(3f, 0.08f));
             Assert.AreEqual(1, LogikaBonusow.LiczbaPodkrokowRuchu(3f, 0f));
         }
+
+        [Test]
+        public void UlamekPozostalegoCzasu_ZwracaPoprawnyUlamek()
+        {
+            Assert.AreEqual(1f, LogikaBonusow.UlamekPozostalegoCzasu(15f, 15f), Tolerancja);
+            Assert.AreEqual(0.5f, LogikaBonusow.UlamekPozostalegoCzasu(7.5f, 15f), Tolerancja);
+            Assert.AreEqual(0f, LogikaBonusow.UlamekPozostalegoCzasu(0f, 15f), Tolerancja);
+            Assert.AreEqual(0f, LogikaBonusow.UlamekPozostalegoCzasu(-1f, 15f), Tolerancja);
+            Assert.AreEqual(0f, LogikaBonusow.UlamekPozostalegoCzasu(10f, 0f), Tolerancja);
+            Assert.AreEqual(0f, LogikaBonusow.UlamekPozostalegoCzasu(10f, -5f), Tolerancja);
+        }
+
+        [Test]
+        public void UlamekAmunicji_ZwracaPoprawnyUlamek()
+        {
+            Assert.AreEqual(0f, LogikaBonusow.UlamekAmunicji(0), Tolerancja);
+            Assert.AreEqual(0.5f, LogikaBonusow.UlamekAmunicji(6), Tolerancja);
+            Assert.AreEqual(1f, LogikaBonusow.UlamekAmunicji(12), Tolerancja);
+            Assert.AreEqual(1f, LogikaBonusow.UlamekAmunicji(50), Tolerancja);
+        }
+
+        [Test]
+        public void TekstLiczby_ZwracaPoprawnyTekst()
+        {
+            Assert.AreEqual("0", LogikaBonusow.TekstLiczby(0));
+            Assert.AreEqual("42", LogikaBonusow.TekstLiczby(42));
+            Assert.AreEqual("99", LogikaBonusow.TekstLiczby(99));
+        }
+
+        [Test]
+        public void TekstLiczby_ZwracaTaSamaInstancjeStringa()
+        {
+            string s1 = LogikaBonusow.TekstLiczby(5);
+            string s2 = LogikaBonusow.TekstLiczby(5);
+            Assert.AreSame(s1, s2);
+        }
     }
 }

@@ -9,6 +9,8 @@ public class StanBonusow : MonoBehaviour
     public int Amunicja { get; private set; }
     public float PozostalyCzasOchrony { get; private set; }
     public float PozostalyCzasSpowolnienia { get; private set; }
+    public float CzasMaksymalnyOchrony { get; private set; }
+    public float CzasMaksymalnySpowolnienia { get; private set; }
 
     public bool OchronaAktywna
     {
@@ -35,6 +37,8 @@ public class StanBonusow : MonoBehaviour
         Amunicja = 0;
         PozostalyCzasOchrony = 0f;
         PozostalyCzasSpowolnienia = 0f;
+        CzasMaksymalnyOchrony = 0f;
+        CzasMaksymalnySpowolnienia = 0f;
     }
 
     public void PodniesBonus(TypBonusu typ)
@@ -46,11 +50,31 @@ public class StanBonusow : MonoBehaviour
                 break;
 
             case TypBonusu.OchronaZycia:
-                PozostalyCzasOchrony = LogikaBonusow.CzasOchronyZycia;
+                float czasOchrony = LogikaBonusow.CzasOchronyZycia;
+                if (PozostalyCzasOchrony > 0f)
+                {
+                    PozostalyCzasOchrony += czasOchrony;
+                    CzasMaksymalnyOchrony += czasOchrony;
+                }
+                else
+                {
+                    PozostalyCzasOchrony = czasOchrony;
+                    CzasMaksymalnyOchrony = czasOchrony;
+                }
                 break;
 
             case TypBonusu.Spowolnienie:
-                PozostalyCzasSpowolnienia = LogikaBonusow.CzasSpowolnieniaToru;
+                float czasSpowolnienia = LogikaBonusow.CzasSpowolnieniaToru;
+                if (PozostalyCzasSpowolnienia > 0f)
+                {
+                    PozostalyCzasSpowolnienia += czasSpowolnienia;
+                    CzasMaksymalnySpowolnienia += czasSpowolnienia;
+                }
+                else
+                {
+                    PozostalyCzasSpowolnienia = czasSpowolnienia;
+                    CzasMaksymalnySpowolnienia = czasSpowolnienia;
+                }
                 break;
         }
     }

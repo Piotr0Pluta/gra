@@ -167,11 +167,6 @@ public class MenuGry : MonoBehaviour
             Zniszczenia.Obiekt(kamien);
         }
 
-        foreach (GameObject bonus in GameObject.FindGameObjectsWithTag("Bonus"))
-        {
-            Zniszczenia.Obiekt(bonus);
-        }
-
         foreach (GameObject pocisk in GameObject.FindGameObjectsWithTag("Pocisk"))
         {
             Zniszczenia.Obiekt(pocisk);
@@ -179,6 +174,7 @@ public class MenuGry : MonoBehaviour
 
         if (spawnerBonusow != null)
         {
+            spawnerBonusow.ZwrocWszystkie();
             spawnerBonusow.Reset();
         }
 

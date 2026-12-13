@@ -66,7 +66,52 @@ public static class LogikaBonusow
     // Tekst na zegarze ikony bonusu: pelne zostajace sekundy.
     public static string TekstPozostalychSekund(float pozostalo)
     {
-        return Mathf.CeilToInt(pozostalo).ToString();
+        return TekstLiczby(Mathf.CeilToInt(pozostalo));
+    }
+
+    // Nowe metody dla HUD
+    public static float UlamekPozostalegoCzasu(float pozostalo, float calkowity)
+    {
+        if (calkowity <= 0f)
+        {
+            return 0f;
+        }
+        return Mathf.Clamp01(pozostalo / calkowity);
+    }
+
+    public static float UlamekPozostalegoCzasu(float pozostalo, float calkowity, float czasMaksymalny)
+    {
+        if (czasMaksymalny <= 0f)
+        {
+            return 0f;
+        }
+        return Mathf.Clamp01(pozostalo / czasMaksymalny);
+    }
+
+    public static float UlamekAmunicji(int amunicja)
+    {
+        return Mathf.Clamp01((float)amunicja / MaksAmunicji);
+    }
+
+    private static readonly string[] TekstyLiczb = GenerateTekstyLiczb();
+
+    private static string[] GenerateTekstyLiczb()
+    {
+        string[] wynik = new string[100];
+        for (int i = 0; i < 100; i++)
+        {
+            wynik[i] = i.ToString();
+        }
+        return wynik;
+    }
+
+    public static string TekstLiczby(int wartosc)
+    {
+        if (wartosc >= 0 && wartosc < TekstyLiczb.Length)
+        {
+            return TekstyLiczb[wartosc];
+        }
+        return wartosc.ToString();
     }
 
     // Liczba pod-krokow ruchu pocisku, zaden nie moze byc dluzszy niz

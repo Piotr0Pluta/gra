@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7dbf313ad4ddd14ba27c219e5c070ff, type: 3}
+  m_Name: KonfiguracjaBonusow
+  m_EditorClassIdentifier: 
+  bonusy:
+  - typ: 0
+    prefab: {fileID: 5562921703308608183, guid: 38cb0990ec9dec44ca018a84b3a07564, type: 3}
+    kolorZnaku: {r: 0.95, g: 0.3, b: 0.25, a: 1}
+    ikonaUI: {fileID: 21300000, guid: 04f918dedef10de4a87536dbe9600c04, type: 3}
+  - typ: 1
+    prefab: {fileID: 6061529797539841486, guid: 4cd76483e483cf74fa9b3febd6181152, type: 3}
+    kolorZnaku: {r: 1, g: 0.8, b: 0.2, a: 1}
+    ikonaUI: {fileID: 21300000, guid: 572ea17343a1ad944aff3e5bc8079d0b, type: 3}
+  - typ: 2
+    prefab: {fileID: 3566819055326768315, guid: 815a69e3b975ac54fb6c2365034efb0d, type: 3}
+    kolorZnaku: {r: 0.25, g: 0.65, b: 0.95, a: 1}
+    ikonaUI: {fileID: 21300000, guid: 7f02359daef1ff44f9f7c78501b9748a, type: 3}
+  kolorAktywny: {r: 0.2, g: 0.85, b: 0.3, a: 1}
+  kolorNieaktywny: {r: 0.55, g: 0.55, b: 0.55, a: 0.55}
+  kolorZnakuNieaktywnego: {r: 0.6, g: 0.6, b: 0.6, a: 0.6}
+  obrysKolizji: {x: 0.7, y: 0.8, z: 0.7}
+  predkoscObrotu: 90
+  wysokoscNadDroga: 0.9
+  rozgrzaniePuli: 2
+  maksPuli: 8

@@ -5,4 +5,10 @@ using UnityEngine;
 public class BonusNaDrodze : MonoBehaviour
 {
     public TypBonusu Typ = TypBonusu.Pistolet;
+    public Transform CachedTransform { get; private set; }
+
+    void Awake()
+    {
+        CachedTransform = transform;
+    }
 }
