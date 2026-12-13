@@ -19,6 +19,21 @@ public class SpawnerKamieni : MonoBehaviour
     private float[] sumyWag;
     private RuchGracza gracz;
     private float odstepDoKolejnegoKamienia;
+    private Transform kontener;
+
+    private Kamien StworzKamien(int indeks)
+    {
+        WariantKamienia wariant = konfiguracja.warianty[indeks];
+        Kamien kamien = Instantiate(wariant.prefab, kontener);
+        kamien.Inicjalizuj(indeks, wariant.punkty, ZwolnijKamien);
+        return kamien;
+    }
+
+    void OnDestroy()
+    {
+        // Rejestr jest statyczny - nie moze trzymac referencji do kamieni zniszczonych razem ze spawnerem
+        RejestrKamieni.Wyczysc();
+    }
 
     void Awake()
     {
@@ -60,23 +75,38 @@ public class SpawnerKamieni : MonoBehaviour
             sumyWag[i] /= suma;
         }
 
-        GameObject kontener = new GameObject("KamieniePula");
-        kontener.transform.SetParent(transform, false);
+        GameObject kontenerGO = new GameObject("KamieniePula");
+        kontenerGO.transform.SetParent(transform, false);
+        kontener = kontenerGO.transform;
 
         for (int i = 0; i < liczbaWariantow; i++)
         {
             int indeks = i;
             WariantKamienia wariant = konfiguracja.warianty[i];
             pule[i] = new ObjectPool<Kamien>(
-                createFunc: () =>
+                createFunc: () => StworzKamien(indeks),
+                // Zniszczony kamien w puli nie moze wyrzucac MissingReferenceException
+                actionOnGet: k =>
                 {
-                    Kamien kamien = Instantiate(wariant.prefab, kontener.transform);
-                    kamien.Inicjalizuj(indeks, wariant.punkty, ZwolnijKamien);
-                    return kamien;
+                    if (k != null)
+                    {
+                        k.gameObject.SetActive(true);
+                    }
                 },
-                actionOnGet: k => k.gameObject.SetActive(true),
-                actionOnRelease: k => k.gameObject.SetActive(false),
-                actionOnDestroy: k => Destroy(k.gameObject),
+                actionOnRelease: k =>
+                {
+                    if (k != null)
+                    {
+                        k.gameObject.SetActive(false);
+                    }
+                },
+                actionOnDestroy: k =>
+                {
+                    if (k != null)
+                    {
+                        Destroy(k.gameObject);
+                    }
+                },
                 collectionCheck: false,
                 defaultCapacity: wariant.rozmiarPuli,
                 maxSize: wariant.rozmiarPuli * 2
@@ -133,6 +163,11 @@ public class SpawnerKamieni : MonoBehaviour
     {
         int indeksWariantu = LogikaKamieni.WybierzWariant(Random.value, sumyWag);
         Kamien kamien = pule[indeksWariantu].Get();
+        if (kamien == null)
+        {
+            // Obiekt z puli zostal zniszczony - tworzymy nowa instancje
+            kamien = StworzKamien(indeksWariantu);
+        }
 
         float limitX = LogikaKamieni.LimitX(konfiguracja.polowaSzerokosciDrogi, kamien.RozmiarKolizji.x);
         float losowyX = Random.Range(-limitX, limitX);
@@ -159,6 +194,11 @@ public class SpawnerKamieni : MonoBehaviour
         for (int i = RejestrKamieni.Aktywne.Count - 1; i >= 0; i--)
         {
             Kamien kamien = RejestrKamieni.Aktywne[i];
+            if (kamien == null)
+            {
+                RejestrKamieni.Usun(kamien);
+                continue;
+            }
             Transform t = kamien.Transform;
 
             t.position += Vector3.back * predkosc * Time.deltaTime;
@@ -182,6 +222,10 @@ public class SpawnerKamieni : MonoBehaviour
             return;
         }
 
+        if (kamien == null)
+        {
+            return;
+        }
         int indeks = kamien.IndeksWariantu;
         if (indeks >= 0 && indeks < pule.Length)
         {

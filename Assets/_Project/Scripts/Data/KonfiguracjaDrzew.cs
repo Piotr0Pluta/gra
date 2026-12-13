@@ -25,16 +25,16 @@ namespace Game.Sceneria
         private float szerokoscPasa = 12f;
 
         [SerializeField]
-        private int minSkupisko = 2;
+        private int minSkupisko = 3;
 
         [SerializeField]
-        private int maxSkupisko = 5;
+        private int maxSkupisko = 7;
 
         [SerializeField]
-        private float szansaSkupiska = 0.6f;
+        private float szansaSkupiska = 0.8f;
 
         [SerializeField]
-        private float promienSkupiska = 2.5f;
+        private float promienSkupiska = 3f;
 
         [SerializeField]
         private float skalaMin = 0.8f;
@@ -43,10 +43,10 @@ namespace Game.Sceneria
         private float skalaMax = 1.35f;
 
         [SerializeField]
-        private float odstepZMin = 15f;
+        private float odstepZMin = 9f;
 
         [SerializeField]
-        private float odstepZMax = 25f;
+        private float odstepZMax = 15f;
 
         public WariantDrzewa[] Warianty => warianty;
 
@@ -142,7 +142,7 @@ namespace Game.Sceneria
 
                     if (warianty[i].rozmiarPuli < 1)
                     {
-                        warianty[i].rozmiarPuli = 5;
+                        warianty[i].rozmiarPuli = 45;
                         UnityEditor.EditorUtility.SetDirty(this);
                     }
 

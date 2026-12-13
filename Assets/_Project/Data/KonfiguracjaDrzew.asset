@@ -15,20 +15,20 @@ MonoBehaviour:
   warianty:
   - prefab: {fileID: 6592532844287642020, guid: 98dbb13187b0de14fa34e46280bce103, type: 3}
     waga: 0.4
-    rozmiarPuli: 10
+    rozmiarPuli: 45
   - prefab: {fileID: 2718165375653959199, guid: 76ca963ef355d754491afaaa58635066, type: 3}
     waga: 0.35
-    rozmiarPuli: 10
+    rozmiarPuli: 45
   - prefab: {fileID: 1147419543785296476, guid: be1f641ab47056d44b5cbf2283da6fe3, type: 3}
     waga: 0.25
-    rozmiarPuli: 10
+    rozmiarPuli: 45
   marginesOdDrogi: 1.2
   szerokoscPasa: 7.8
-  minSkupisko: 2
-  maxSkupisko: 5
-  szansaSkupiska: 0.6
-  promienSkupiska: 2.5
+  minSkupisko: 3
+  maxSkupisko: 7
+  szansaSkupiska: 0.8
+  promienSkupiska: 3
   skalaMin: 0.8
   skalaMax: 1.35
-  odstepZMin: 15
-  odstepZMax: 25
+  odstepZMin: 9
+  odstepZMax: 15

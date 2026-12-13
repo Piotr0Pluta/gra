@@ -87,6 +87,10 @@ public class RuchGracza : MonoBehaviour
         for (int i = RejestrKamieni.Aktywne.Count - 1; i >= 0; i--)
         {
             Kamien kamien = RejestrKamieni.Aktywne[i];
+            if (kamien == null)
+            {
+                continue;
+            }
 
             if (LogikaGry.CzyZderzenieKamieniaZGraczem(
                     kamien.SrodekKolizji,
