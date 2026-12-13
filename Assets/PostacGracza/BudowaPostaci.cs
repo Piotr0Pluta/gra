@@ -115,7 +115,7 @@ public static class BudowaPostaci
     {
         GameObject bryla = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         bryla.name = nazwa;
-        Object.Destroy(bryla.GetComponent<Collider>());
+        Zniszczenia.Obiekt(bryla.GetComponent<Collider>());
         bryla.transform.SetParent(zawias, false);
         bryla.transform.localPosition = srodek;
         bryla.transform.localRotation = Quaternion.identity;
@@ -128,7 +128,7 @@ public static class BudowaPostaci
     {
         GameObject bryla = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         bryla.name = nazwa;
-        Object.Destroy(bryla.GetComponent<Collider>());
+        Zniszczenia.Obiekt(bryla.GetComponent<Collider>());
         bryla.transform.SetParent(zawias, false);
         bryla.transform.localPosition = srodek;
         bryla.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
@@ -140,7 +140,7 @@ public static class BudowaPostaci
     {
         GameObject bryla = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         bryla.name = nazwa;
-        Object.Destroy(bryla.GetComponent<Collider>());
+        Zniszczenia.Obiekt(bryla.GetComponent<Collider>());
         bryla.transform.SetParent(zawias, false);
         bryla.transform.localPosition = srodek;
         bryla.transform.localRotation = Quaternion.identity;

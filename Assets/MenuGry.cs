@@ -11,6 +11,7 @@ public class MenuGry : MonoBehaviour
 {
     private RuchGracza gracz;
     private SpawnerKamieni spawner;
+    private SpawnerBonusow spawnerBonusow;
     private GameObject nakladka;
     private RectTransform przyciskRect;
     private Text tekstTytulu;
@@ -22,6 +23,7 @@ public class MenuGry : MonoBehaviour
     {
         gracz = FindAnyObjectByType<RuchGracza>();
         spawner = FindAnyObjectByType<SpawnerKamieni>();
+        spawnerBonusow = FindAnyObjectByType<SpawnerBonusow>();
 
         UtworzMenu();
         PokazMenuStartowe();
@@ -162,7 +164,22 @@ public class MenuGry : MonoBehaviour
 
         foreach (GameObject kamien in GameObject.FindGameObjectsWithTag("Kamien"))
         {
-            Destroy(kamien);
+            Zniszczenia.Obiekt(kamien);
+        }
+
+        foreach (GameObject bonus in GameObject.FindGameObjectsWithTag("Bonus"))
+        {
+            Zniszczenia.Obiekt(bonus);
+        }
+
+        foreach (GameObject pocisk in GameObject.FindGameObjectsWithTag("Pocisk"))
+        {
+            Zniszczenia.Obiekt(pocisk);
+        }
+
+        if (spawnerBonusow != null)
+        {
+            spawnerBonusow.Reset();
         }
 
         nakladka.SetActive(false);

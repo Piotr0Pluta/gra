@@ -72,10 +72,13 @@ public class SpawnerKamieni : MonoBehaviour
 
     private void PrzesuwajKamienie()
     {
+        bool spowolnienie = gracz != null && gracz.Bonusy != null && gracz.Bonusy.SpowolnienieAktywne;
+        float predkosc = LogikaBonusow.PredkoscToru(predkoscKamieni, spowolnienie);
+
         foreach (GameObject kamien in GameObject.FindGameObjectsWithTag(tagKamienia))
         {
             Transform t = kamien.transform;
-            t.position += Vector3.back * predkoscKamieni * Time.deltaTime;
+            t.position += Vector3.back * predkosc * Time.deltaTime;
 
             if (t.position.z <= zZnikniecia)
             {
@@ -84,7 +87,7 @@ public class SpawnerKamieni : MonoBehaviour
                 {
                     gracz.DodajPunkt();
                 }
-                Destroy(kamien);
+                Zniszczenia.Obiekt(kamien);
             }
         }
     }

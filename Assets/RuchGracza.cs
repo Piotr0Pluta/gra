@@ -10,14 +10,23 @@ public class RuchGracza : MonoBehaviour
     public int startoweZycia = LogikaGry.StartoweZycia;
     public string tagKamienia = "Kamien";
 
-    // Stan gry odczytywany przez HUD i MenuGry
+    // Stan gry odczytywany przez HUD, MenuGry i system bonusow
     public int Zycia { get; private set; }
     public float Czas { get; private set; }
     public int Punkty { get; private set; }
     public bool KoniecGry { get; private set; }
 
+    // Bonusy gracza (amunicja, ochrona zycia, spowolnienie toru)
+    public StanBonusow Bonusy { get; private set; }
+
     void Start()
     {
+        Bonusy = GetComponent<StanBonusow>();
+        if (Bonusy == null)
+        {
+            Bonusy = gameObject.AddComponent<StanBonusow>();
+        }
+
         ResetStanu();
     }
 
@@ -28,12 +37,23 @@ public class RuchGracza : MonoBehaviour
         Czas = 0f;
         Punkty = 0;
         KoniecGry = false;
+
+        if (Bonusy != null)
+        {
+            Bonusy.ResetStanu();
+        }
     }
 
     // Punkt za kazdy kamien, ktory przelecial kolo gracza bez zderzenia
     public void DodajPunkt()
     {
         Punkty = LogikaGry.PunktyZaOminietyKamien(Punkty);
+    }
+
+    // Punkty bonusowe za kamien zniszczony pociskiem pistoletu
+    public void DodajPunktyZaZniszczonyKamien()
+    {
+        Punkty += LogikaBonusow.PunktyZaZniszczonyKamien;
     }
 
     void Update()
@@ -62,10 +82,8 @@ public class RuchGracza : MonoBehaviour
 
         Czas += Time.deltaTime;
 
-        // Uderzenie w kamien kosztuje jedno zycie; trafiony kamien znika,
-        // zeby nie zabieral zycia w kazdej klatce. Pozycje i skale czytamy
-        // z transformu (a nie z Collider.bounds), bo bounds nowego
-        // kolidera bywaja puste do pierwszego kroku fizyki.
+        // Zderzenie z kamieniem: przy aktywnej ochronie zycia kamien
+        // znika bez utraty zycia; w przeciwnym razie kosztuje jedno zycie.
         GameObject[] kamienie = GameObject.FindGameObjectsWithTag(tagKamienia);
         foreach (GameObject kamien in kamienie)
         {
@@ -79,13 +97,19 @@ public class RuchGracza : MonoBehaviour
                     polowaSzerokosciGracza,
                     polowaDlugosciGracza))
             {
-                Zycia = LogikaGry.UtrataZycia(Zycia);
-                Destroy(kamien);
+                bool ochrona = Bonusy != null && Bonusy.OchronaAktywna;
 
-                if (LogikaGry.CzyKoniecGry(Zycia))
+                if (!ochrona)
                 {
-                    KoniecGry = true;
+                    Zycia = LogikaGry.UtrataZycia(Zycia);
+
+                    if (LogikaGry.CzyKoniecGry(Zycia))
+                    {
+                        KoniecGry = true;
+                    }
                 }
+
+                Zniszczenia.Obiekt(kamien);
                 break;
             }
         }

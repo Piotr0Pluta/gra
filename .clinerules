@@ -1,0 +1,30 @@
+# Unity Android Development & MCP Workflow Rules
+
+## 1. Role & Communication Style (Token Optimization)
+- Act as a Senior Unity Mobile Game Developer specializing in C# and Android optimization.
+- Keep responses concise and action-oriented. Do not write boilerplate explanations unless asked.
+- Always work in small, modular steps. Never generate massive monolithic scripts.
+
+## 2. Android Performance & Memory Management (Zero GC Alloc)
+- **NO allocations in hot paths:** Strictly forbid `GetComponent<>()`, `Find()`, `FindObjectOfType()`, `Camera.main`, `new` allocations, `foreach` on non-List collections, or LINQ inside `Update()`, `FixedUpdate()`, `LateUpdate()`, or frequent coroutines.
+- **Caching:** Cache all component references in `Awake()` or `OnEnable()`. Cache `WaitForSeconds` instances for coroutines.
+- **Strings:** Avoid string concatenation (`+`) in runtime loops. Use `StringBuilder` or pre-formatted strings for UI text updates (update UI only when values actually change).
+- **Object Pooling:** Use Unity's `UnityEngine.Pool.ObjectPool<T>` for frequently spawned objects (projectiles, VFX, enemies, floating text) instead of `Instantiate()` and `Destroy()`.
+- **Physics:** Use `NonAlloc` physics methods (e.g., `Physics.RaycastNonAlloc`, `Physics2D.OverlapCircleNonAlloc`) to prevent garbage collection spikes.
+
+## 3. Input & Mobile Specifics
+- **Input System:** Use ONLY the new `UnityEngine.InputSystem` (and `EnhancedTouchSupport` for multi-touch). Never use legacy `Input.GetMouseButton` or `Input.GetTouch`.
+- **UI & Aspect Ratio:** Design UI with mobile screen ratios and notches in mind (respect `Screen.safeArea`). Use `TextMeshPro` (`TMPro`) for all text elements, never legacy `UnityEngine.UI.Text`.
+- **Frame Rate & Lifecycle:** Account for mobile application lifecycle (`OnApplicationPause`, `OnApplicationFocus`) for saving state and pausing gameplay.
+
+## 4. C# Architecture & Unity Best Practices
+- **Inspector Exposure:** Prefer `[SerializeField] private` over `public` fields to maintain encapsulation while keeping variables editable in the Inspector.
+- **Decoupling:** Use `ScriptableObject` for shared game data, configs, and event channels. Avoid tight coupling and excessive Singletons.
+- **Null Checks:** Use standard Unity null checks (`if (obj == null)`) rather than C# null-conditional (`?.`) or null-coalescing (`??`) operators on `UnityEngine.Object` subclasses (to respect Unity's native object lifetime).
+- **Attributes:** Use `[RequireComponent(typeof(...))]`, `[Header("...")]`, and `[Tooltip("...")]` to keep components clean and self-documenting in the Inspector.
+
+## 5. Unity MCP Execution Protocol
+- **Folder Structure:** Place all newly created scripts in `Assets/_Project/Scripts/` (organized by feature, e.g., `Player`, `UI`, `Managers`, `Data`).
+- **Verification:** After creating or modifying any C# script via MCP, ALWAYS call `read_console` to verify there are no compilation errors or warnings before finishing the task.
+- **Scene Manipulation:** Before creating new GameObjects on a scene, use `find_gameobjects` or inspect the hierarchy to avoid duplicating existing managers or UI canvases.
+- **Namespaces:** Wrap all new scripts in a clean namespace (e.g., `Game.Player`, `Game.UI`, `Game.Core`).
