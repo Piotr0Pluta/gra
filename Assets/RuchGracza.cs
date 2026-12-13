@@ -1,39 +1,30 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class RuchGracza : MonoBehaviour
 {
-    public float predkoscBiegu = 8f;
     public float czuloscPrzesuwania = 0.015f;
     public float limitDrogi = 2.5f;
-
-    [Header("Kamienie blokujace droge")]
-    public string tagKamienia = "Kamien";
     public float polowaSzerokosciGracza = 0.5f;
     public float polowaDlugosciGracza = 0.5f;
+    public int startoweZycia = LogikaGry.StartoweZycia;
+    public string tagKamienia = "Kamien";
 
-    private Collider[] kamienie;
+    // Stan gry odczytywany przez HUD (licznik czasu i lista zyc)
+    public int Zycia { get; private set; }
+    public float Czas { get; private set; }
+    public bool KoniecGry { get; private set; }
 
     void Start()
     {
-        // Zbieramy wszystkie kamienie znajdujace sie na drodze
-        GameObject[] obiekty = GameObject.FindGameObjectsWithTag(tagKamienia);
-        var lista = new List<Collider>();
-        foreach (GameObject obiekt in obiekty)
-        {
-            Collider collider = obiekt.GetComponent<Collider>();
-            if (collider != null)
-            {
-                lista.Add(collider);
-            }
-        }
-        kamienie = lista.ToArray();
+        Zycia = startoweZycia;
+        Czas = 0f;
+        KoniecGry = false;
     }
 
     void Update()
     {
-        // 1. Sterowanie dotykiem (telefon) lub myszką (komputer)
+        // Gracz biegnie w miejscu - tylko sterowanie w lewo/prawo
         float przesuniecieX = 0f;
 
         if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
@@ -45,58 +36,44 @@ public class RuchGracza : MonoBehaviour
             przesuniecieX = Mouse.current.delta.ReadValue().x * czuloscPrzesuwania;
         }
 
-        // 2. Przesunięcie w lewo/prawo z blokadą wypadnięcia z drogi
-        // (przesuniecie w bok dziala nawet przy zderzeniu z kamieniem)
         Vector3 nowaPozycja = transform.position;
         nowaPozycja.x = Mathf.Clamp(nowaPozycja.x + przesuniecieX, -limitDrogi, limitDrogi);
-
-        // 3. Automatyczny bieg do przodu — zatrzymany, jesli gracz
-        // natrafil na kamien i nadal zachodzi na niego szerokoscia
-        float doceloweZ = nowaPozycja.z + predkoscBiegu * Time.deltaTime;
-        if (!BlokadaPrzezKamien(nowaPozycja.x, doceloweZ))
-        {
-            nowaPozycja.z = doceloweZ;
-        }
-
         transform.position = nowaPozycja;
-    }
 
-    // Sprawdza, czy gracz o pozycji X i docelowej pozycji Z przoduje w kamien
-    bool BlokadaPrzezKamien(float pozycjaX, float doceloweZ)
-    {
-        if (kamienie == null)
+        // Po utracie wszystkich zyc czas przetrwania przestaje plynac
+        if (KoniecGry)
         {
-            return false;
+            return;
         }
 
-        float przodGracza = doceloweZ + polowaDlugosciGracza;
-        float tylGracza = transform.position.z - polowaDlugosciGracza;
+        Czas += Time.deltaTime;
 
-        foreach (Collider kamien in kamienie)
+        // Uderzenie w kamien kosztuje jedno zycie; trafiony kamien znika,
+        // zeby nie zabieral zycia w kazdej klatce. Pozycje i skale czytamy
+        // z transformu (a nie z Collider.bounds), bo bounds nowego
+        // kolidera bywaja puste do pierwszego kroku fizyki.
+        GameObject[] kamienie = GameObject.FindGameObjectsWithTag(tagKamienia);
+        foreach (GameObject kamien in kamienie)
         {
-            if (kamien == null)
+            Transform t = kamien.transform;
+
+            if (LogikaGry.CzyZderzenieKamieniaZGraczem(
+                    t.position,
+                    t.lossyScale,
+                    transform.position.x,
+                    transform.position.z,
+                    polowaSzerokosciGracza,
+                    polowaDlugosciGracza))
             {
-                continue;
-            }
+                Zycia = LogikaGry.UtrataZycia(Zycia);
+                Destroy(kamien);
 
-            Bounds obrys = kamien.bounds;
-
-            // Czy gracz zachodzi na kamien od strony X (lewo/prawo)
-            bool zachodziSzerokoscia =
-                pozycjaX + polowaSzerokosciGracza > obrys.min.x &&
-                pozycjaX - polowaSzerokosciGracza < obrys.max.x;
-
-            // Czy kamien jest na wysokosci gracza lub przed nim (os Z)
-            bool kamienPrzedLubObokGracza =
-                przodGracza >= obrys.min.z &&
-                tylGracza <= obrys.max.z;
-
-            if (zachodziSzerokoscia && kamienPrzedLubObokGracza)
-            {
-                return true;
+                if (LogikaGry.CzyKoniecGry(Zycia))
+                {
+                    KoniecGry = true;
+                }
+                break;
             }
         }
-
-        return false;
     }
 }
