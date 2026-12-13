@@ -93,6 +93,8 @@ namespace Game
             wskaznikOchrony = WskaznikBonusu.Utworz(kolumnaRect, "Ochrona", konfiguracja.Opis(TypBonusu.OchronaZycia).ikonaUI, czcionka);
             wskaznikSpowolnienia = WskaznikBonusu.Utworz(kolumnaRect, "Spowolnienie", konfiguracja.Opis(TypBonusu.Spowolnienie).ikonaUI, czcionka);
 
+            wskaznikOchrony.UstawPrzesuniecieZnaku(new Vector2(0f, -5f));
+
             ((RectTransform)wskaznikPistoletu.transform).anchoredPosition = new Vector2(0f, 95f);
             ((RectTransform)wskaznikOchrony.transform).anchoredPosition = new Vector2(0f, 0f);
             ((RectTransform)wskaznikSpowolnienia.transform).anchoredPosition = new Vector2(0f, -95f);

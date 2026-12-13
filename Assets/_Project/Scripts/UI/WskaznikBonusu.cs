@@ -15,6 +15,8 @@ namespace Game.UI
         private float poprzedniUlamek;
         private int poprzedniaLiczba;
 
+        private RectTransform znakRect;
+
         public static WskaznikBonusu Utworz(RectTransform rodzic, string nazwa, Sprite znakSprite, Font czcionka)
         {
             GameObject kontener = new GameObject($"Wskaznik_{nazwa}");
@@ -75,6 +77,8 @@ namespace Game.UI
             znakRect.pivot = new Vector2(0.5f, 0.5f);
             znakRect.sizeDelta = new Vector2(62f, 62f);
             znakRect.anchoredPosition = Vector2.zero;
+
+            komponent.znakRect = znakRect;
 
             // Dodanie komponentu Outline dla znaku bonusu
             Outline znakOutline = znakObj.AddComponent<Outline>();
@@ -145,6 +149,11 @@ namespace Game.UI
             poprzedniAktywny = aktywny;
             poprzedniUlamek = ulamek;
             poprzedniaLiczba = liczba;
+        }
+
+        public void UstawPrzesuniecieZnaku(Vector2 przesuniecie)
+        {
+            znakRect.anchoredPosition = przesuniecie;
         }
     }
 }
