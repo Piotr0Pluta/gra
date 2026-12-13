@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Game.Przeszkody;
 
 // Strzelanie z pistoletu bonusowego: tap/click wystrzeliwuje pocisk
 // przed gracza (w strone nadlatujacych kamieni). Pocisk niszczy kamien
@@ -125,16 +126,17 @@ public class Strzelanie : MonoBehaviour
 
     private bool TrafionoKamien(Vector3 pozycjaPocisku)
     {
-        GameObject[] kamienie = GameObject.FindGameObjectsWithTag("Kamien");
-        foreach (GameObject kamien in kamienie)
+        for (int i = RejestrKamieni.Aktywne.Count - 1; i >= 0; i--)
         {
+            Kamien kamien = RejestrKamieni.Aktywne[i];
+
             if (LogikaBonusow.CzyPociskTrafia(
                     pozycjaPocisku,
-                    kamien.transform.position,
-                    kamien.transform.lossyScale,
+                    kamien.SrodekKolizji,
+                    kamien.RozmiarKolizji,
                     promienPocisku))
             {
-                Zniszczenia.Obiekt(kamien);
+                kamien.Zwolnij();
                 gracz.DodajPunktyZaZniszczonyKamien();
                 return true;
             }

@@ -160,11 +160,7 @@ public class MenuGry : MonoBehaviour
         if (spawner != null)
         {
             spawner.Reset();
-        }
-
-        foreach (GameObject kamien in GameObject.FindGameObjectsWithTag("Kamien"))
-        {
-            Zniszczenia.Obiekt(kamien);
+            spawner.ZwolnijWszystkie();
         }
 
         foreach (GameObject pocisk in GameObject.FindGameObjectsWithTag("Pocisk"))

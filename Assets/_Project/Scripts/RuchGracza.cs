@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Game.Przeszkody;
 
 public class RuchGracza : MonoBehaviour
 {
@@ -8,7 +9,6 @@ public class RuchGracza : MonoBehaviour
     public float polowaSzerokosciGracza = 0.5f;
     public float polowaDlugosciGracza = 0.5f;
     public int startoweZycia = LogikaGry.StartoweZycia;
-    public string tagKamienia = "Kamien";
 
     // Stan gry odczytywany przez HUD, MenuGry i system bonusow
     public int Zycia { get; private set; }
@@ -84,14 +84,13 @@ public class RuchGracza : MonoBehaviour
 
         // Zderzenie z kamieniem: przy aktywnej ochronie zycia kamien
         // znika bez utraty zycia; w przeciwnym razie kosztuje jedno zycie.
-        GameObject[] kamienie = GameObject.FindGameObjectsWithTag(tagKamienia);
-        foreach (GameObject kamien in kamienie)
+        for (int i = RejestrKamieni.Aktywne.Count - 1; i >= 0; i--)
         {
-            Transform t = kamien.transform;
+            Kamien kamien = RejestrKamieni.Aktywne[i];
 
             if (LogikaGry.CzyZderzenieKamieniaZGraczem(
-                    t.position,
-                    t.lossyScale,
+                    kamien.SrodekKolizji,
+                    kamien.RozmiarKolizji,
                     transform.position.x,
                     transform.position.z,
                     polowaSzerokosciGracza,
@@ -109,7 +108,7 @@ public class RuchGracza : MonoBehaviour
                     }
                 }
 
-                Zniszczenia.Obiekt(kamien);
+                kamien.Zwolnij();
                 break;
             }
         }

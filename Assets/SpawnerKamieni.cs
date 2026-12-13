@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Pool;
+using Game.Przeszkody;
 
 // Gracz stoi w miejscu, a kamienie pojawiaja sie losowo na drodze
 // i przesuwaja sie w kierunku gracza (w strone ujemnej osi Z).
@@ -6,21 +8,92 @@ public class SpawnerKamieni : MonoBehaviour
 {
     public string tagKamienia = "Kamien";
     public float predkoscKamieni = 10f;
-    public float minimalnyOdstepCzasowy = 0.8f;
-    public float maksymalnyOdstepCzasowy = 2f;
-    public float limitDrogi = 2.5f;
-
-    // Kamien ma szerokosc 1.2, czyli 20% szerokosci drogi (6)
-    public float szerokoscKamienia = 1.2f;
-    public float wysokoscKamienia = 0.8f;
-    public float dlugoscKamienia = 1f;
 
     public float zRozpoczecia = 60f;
     public float zZnikniecia = -4f;
 
-    private float odstepDoKolejnegoKamienia;
-    private RuchGracza gracz;
+    [SerializeField]
+    private KonfiguracjaKamieni konfiguracja;
 
+    private ObjectPool<Kamien>[] pule;
+    private float[] sumyWag;
+    private RuchGracza gracz;
+    private float odstepDoKolejnegoKamienia;
+
+    void Awake()
+    {
+        if (konfiguracja == null)
+        {
+            Debug.LogError("SpawnerKamieni: Brak konfiguracji kamieni.", this);
+            enabled = false;
+            return;
+        }
+
+        if (konfiguracja.warianty == null || konfiguracja.warianty.Length < 1)
+        {
+            Debug.LogError("SpawnerKamieni: Brak wariantów w konfiguracji.", this);
+            enabled = false;
+            return;
+        }
+
+        int liczbaWariantow = konfiguracja.warianty.Length;
+        pule = new ObjectPool<Kamien>[liczbaWariantow];
+        sumyWag = new float[liczbaWariantow];
+
+        float suma = 0f;
+        for (int i = 0; i < liczbaWariantow; i++)
+        {
+            suma += konfiguracja.warianty[i].waga;
+            sumyWag[i] = suma;
+        }
+
+        if (suma <= 0f)
+        {
+            Debug.LogError("SpawnerKamieni: Suma wag wariantów musi by wiksza od zera.", this);
+            enabled = false;
+            return;
+        }
+
+        // Skumulowane wagi znormalizowane do [0, 1], zgodnie z LogikaKamieni.WybierzWariant
+        for (int i = 0; i < liczbaWariantow; i++)
+        {
+            sumyWag[i] /= suma;
+        }
+
+        GameObject kontener = new GameObject("KamieniePula");
+        kontener.transform.SetParent(transform, false);
+
+        for (int i = 0; i < liczbaWariantow; i++)
+        {
+            int indeks = i;
+            WariantKamienia wariant = konfiguracja.warianty[i];
+            pule[i] = new ObjectPool<Kamien>(
+                createFunc: () =>
+                {
+                    Kamien kamien = Instantiate(wariant.prefab, kontener.transform);
+                    kamien.Inicjalizuj(indeks, ZwolnijKamien);
+                    return kamien;
+                },
+                actionOnGet: k => k.gameObject.SetActive(true),
+                actionOnRelease: k => k.gameObject.SetActive(false),
+                actionOnDestroy: k => Destroy(k.gameObject),
+                collectionCheck: false,
+                defaultCapacity: wariant.rozmiarPuli,
+                maxSize: wariant.rozmiarPuli * 2
+            );
+
+            // Prewarm: najpierw pobieramy wszystkie, potem oddajemy, zeby pula realnie utworzyla rozmiarPuli obiektow
+            Kamien[] rozgrzane = new Kamien[wariant.rozmiarPuli];
+            for (int j = 0; j < rozgrzane.Length; j++)
+            {
+                rozgrzane[j] = pule[i].Get();
+            }
+            for (int j = 0; j < rozgrzane.Length; j++)
+            {
+                pule[i].Release(rozgrzane[j]);
+            }
+        }
+    }
     void Start()
     {
         gracz = FindAnyObjectByType<RuchGracza>();
@@ -53,21 +126,29 @@ public class SpawnerKamieni : MonoBehaviour
 
     private void WylosujOdstep()
     {
-        odstepDoKolejnegoKamienia = Random.Range(minimalnyOdstepCzasowy, maksymalnyOdstepCzasowy);
+        odstepDoKolejnegoKamienia = Random.Range(0.8f, 2f);
     }
 
     private void SpawnKamien()
     {
-        GameObject kamien = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        kamien.name = "Kamien";
-        kamien.tag = tagKamienia;
+        int indeksWariantu = LogikaKamieni.WybierzWariant(Random.value, sumyWag);
+        Kamien kamien = pule[indeksWariantu].Get();
 
-        float losowyX = Random.Range(-limitDrogi, limitDrogi);
-        kamien.transform.position = new Vector3(
-            losowyX,
-            wysokoscKamienia * 0.5f + 0.1f,
-            zRozpoczecia);
-        kamien.transform.localScale = new Vector3(szerokoscKamienia, wysokoscKamienia, dlugoscKamienia);
+        float limitX = LogikaKamieni.LimitX(konfiguracja.polowaSzerokosciDrogi, kamien.RozmiarKolizji.x);
+        float losowyX = Random.Range(-limitX, limitX);
+        float pozycjaY = LogikaKamieni.WysokoscSpawnu(konfiguracja.wysokoscNawierzchni);
+
+        kamien.Transform.position = new Vector3(losowyX, pozycjaY, zRozpoczecia);
+
+        // Obrót tylko dziecka Model dla różnorodności
+        Transform model = kamien.Model;
+        if (model != null)
+        {
+            float obrot = Random.value < 0.5f ? 0f : 180f;
+            model.localRotation = Quaternion.Euler(0f, obrot, 0f);
+        }
+
+        RejestrKamieni.Dodaj(kamien);
     }
 
     private void PrzesuwajKamienie()
@@ -75,20 +156,44 @@ public class SpawnerKamieni : MonoBehaviour
         bool spowolnienie = gracz != null && gracz.Bonusy != null && gracz.Bonusy.SpowolnienieAktywne;
         float predkosc = LogikaBonusow.PredkoscToru(predkoscKamieni, spowolnienie);
 
-        foreach (GameObject kamien in GameObject.FindGameObjectsWithTag(tagKamienia))
+        for (int i = RejestrKamieni.Aktywne.Count - 1; i >= 0; i--)
         {
-            Transform t = kamien.transform;
+            Kamien kamien = RejestrKamieni.Aktywne[i];
+            Transform t = kamien.Transform;
+
             t.position += Vector3.back * predkosc * Time.deltaTime;
 
             if (t.position.z <= zZnikniecia)
             {
-                // Kamien przelecial za gracza bez zderzenia - punkt do gry
                 if (gracz != null)
                 {
                     gracz.DodajPunkt();
                 }
-                Zniszczenia.Obiekt(kamien);
+                ZwolnijKamien(kamien);
             }
+        }
+    }
+
+    private void ZwolnijKamien(Kamien kamien)
+    {
+        // Ochrona przed podwojnym zwolnieniem tego samego kamienia
+        if (!RejestrKamieni.Usun(kamien))
+        {
+            return;
+        }
+
+        int indeks = kamien.IndeksWariantu;
+        if (indeks >= 0 && indeks < pule.Length)
+        {
+            pule[indeks].Release(kamien);
+        }
+    }
+
+    public void ZwolnijWszystkie()
+    {
+        for (int i = RejestrKamieni.Aktywne.Count - 1; i >= 0; i--)
+        {
+            ZwolnijKamien(RejestrKamieni.Aktywne[i]);
         }
     }
 }

@@ -558,7 +558,6 @@ MonoBehaviour:
   polowaSzerokosciGracza: 0.5
   polowaDlugosciGracza: 0.5
   startoweZycia: 3
-  tagKamienia: Kamien
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -660,14 +659,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnerKamieni
   tagKamienia: Kamien
   predkoscKamieni: 10
-  minimalnyOdstepCzasowy: 0.8
-  maksymalnyOdstepCzasowy: 2
-  limitDrogi: 2.5
-  szerokoscKamienia: 1.2
-  wysokoscKamienia: 0.8
-  dlugoscKamienia: 1
   zRozpoczecia: 60
   zZnikniecia: -4
+  konfiguracja: {fileID: 11400000, guid: e8e9e4bd071f66941bf68f014ca51f4b, type: 2}
 --- !u!114 &1357000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
