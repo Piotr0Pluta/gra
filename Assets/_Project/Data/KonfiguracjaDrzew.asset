@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82c88ef27b39fe84b82ae5d3112a1d51, type: 3}
+  m_Name: KonfiguracjaDrzew
+  m_EditorClassIdentifier: GRA.Runtime::Game.Sceneria.KonfiguracjaDrzew
+  warianty:
+  - prefab: {fileID: 6592532844287642020, guid: 98dbb13187b0de14fa34e46280bce103, type: 3}
+    waga: 0.4
+    rozmiarPuli: 10
+  - prefab: {fileID: 2718165375653959199, guid: 76ca963ef355d754491afaaa58635066, type: 3}
+    waga: 0.35
+    rozmiarPuli: 10
+  - prefab: {fileID: 1147419543785296476, guid: be1f641ab47056d44b5cbf2283da6fe3, type: 3}
+    waga: 0.25
+    rozmiarPuli: 10
+  marginesOdDrogi: 1.2
+  szerokoscPasa: 7.8
+  minSkupisko: 2
+  maxSkupisko: 5
+  szansaSkupiska: 0.6
+  promienSkupiska: 2.5
+  skalaMin: 0.8
+  skalaMax: 1.35
+  odstepZMin: 15
+  odstepZMax: 25

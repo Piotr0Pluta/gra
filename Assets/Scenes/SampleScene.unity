@@ -707,6 +707,52 @@ MonoBehaviour:
   zRozpoczecia: 60
   zZnikniecia: -4
   konfiguracja: {fileID: 11400000, guid: 737c270223cb85d46a86ded750dc881c, type: 2}
+--- !u!1 &1680193664
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1680193665}
+  - component: {fileID: 1680193666}
+  m_Layer: 0
+  m_Name: SpawnerDrzew
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1680193665
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1680193664}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1680193666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1680193664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec9a4dd753795ba4bb6964db6a3fae86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GRA.Runtime::Game.Sceneria.SpawnerDrzew
+  konfiguracja: {fileID: 11400000, guid: b5c47f4957269c5469923d18099d39a3, type: 2}
+  spawnerKamieni: {fileID: 1357000003}
 --- !u!1 &1935360293
 GameObject:
   m_ObjectHideFlags: 0
@@ -829,3 +875,4 @@ SceneRoots:
   - {fileID: 1935360297}
   - {fileID: 832017094}
   - {fileID: 1357000002}
+  - {fileID: 1680193665}

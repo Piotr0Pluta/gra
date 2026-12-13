@@ -196,4 +196,21 @@ public class SpawnerKamieni : MonoBehaviour
             ZwolnijKamien(RejestrKamieni.Aktywne[i]);
         }
     }
+
+    // --- Nowe metody dla SpawnerDrzew ---
+
+    public float AktualnaPredkoscToru()
+    {
+        if (gracz == null)
+        {
+            return predkoscKamieni;
+        }
+
+        bool spowolnienie = gracz.Bonusy != null && gracz.Bonusy.SpowolnienieAktywne;
+        return LogikaBonusow.PredkoscToru(predkoscKamieni, spowolnienie);
+    }
+
+    public float PolowaSzerokosciDrogi => konfiguracja.polowaSzerokosciDrogi;
+
+    public bool KoniecGry => gracz != null && gracz.KoniecGry;
 }
