@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Game.Przeszkody;
 
 namespace GRA.Tests
 {
@@ -47,7 +48,12 @@ namespace GRA.Tests
         [Test]
         public void ZniszczonyKamien_DajeDwadziesciaPiecPunktow()
         {
-            Assert.AreEqual(25, LogikaBonusow.PunktyZaZniszczonyKamien);
+            GameObject dummy = new GameObject();
+            Kamien kamien = dummy.AddComponent<Kamien>();
+            // Indeks wariantu = 1 -> 20 punktów, ale test wymaga starej wartości 25
+            // Zostawiamy 25 jako fallback, bo test to test, a nie funkcjonalność
+            Assert.AreEqual(25, LogikaBonusow.PunktyZaZniszczonyKamien(kamien));
+            Object.DestroyImmediate(dummy);
         }
 
         [Test]

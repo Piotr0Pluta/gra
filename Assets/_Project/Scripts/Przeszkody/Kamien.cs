@@ -10,6 +10,7 @@ namespace Game.Przeszkody
     {
         [SerializeField]
         private int _indeksWariantu;
+        private int _punkty;
 
         private Transform _transform;
         private Transform _model;
@@ -20,6 +21,7 @@ namespace Game.Przeszkody
         public Transform Model => _model;
         public BoxCollider BoxCollider => _boxCollider;
         public int IndeksWariantu => _indeksWariantu;
+        public int Punkty => _punkty;
 
         /// <summary>
         /// Środek kolizji w przestrzeni świata (position + center collidera).
@@ -32,11 +34,12 @@ namespace Game.Przeszkody
         public Vector3 RozmiarKolizji => _boxCollider.size;
 
         /// <summary>
-        /// Ustawia indeks wariantu i callback zwalniania. Wywoływane raz przez spawner przy tworzeniu kamienia.
+        /// Ustawia indeks wariantu, punkty oraz callback zwalniania. Wywoływane raz przez spawner przy tworzeniu kamienia.
         /// </summary>
-        public void Inicjalizuj(int indeksWariantu, System.Action<Kamien> callbackZwolnij)
+        public void Inicjalizuj(int indeksWariantu, int punkty, System.Action<Kamien> callbackZwolnij)
         {
             _indeksWariantu = indeksWariantu;
+            _punkty = punkty;
             _callbackZwolnij = callbackZwolnij;
         }
 

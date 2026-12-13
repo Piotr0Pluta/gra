@@ -137,7 +137,7 @@ public class Strzelanie : MonoBehaviour
                     promienPocisku))
             {
                 kamien.Zwolnij();
-                gracz.DodajPunktyZaZniszczonyKamien();
+                gracz.DodajPunktyZaZniszczonyKamien(kamien);
                 return true;
             }
         }

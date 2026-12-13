@@ -45,15 +45,15 @@ public class RuchGracza : MonoBehaviour
     }
 
     // Punkt za kazdy kamien, ktory przelecial kolo gracza bez zderzenia
-    public void DodajPunkt()
+    public void DodajPunkt(Kamien kamien, KonfiguracjaKamieni konfiguracja)
     {
-        Punkty = LogikaGry.PunktyZaOminietyKamien(Punkty);
+        Punkty = LogikaGry.PunktyZaOminietyKamien(Punkty, kamien.IndeksWariantu, konfiguracja);
     }
 
     // Punkty bonusowe za kamien zniszczony pociskiem pistoletu
-    public void DodajPunktyZaZniszczonyKamien()
+    public void DodajPunktyZaZniszczonyKamien(Kamien kamien)
     {
-        Punkty += LogikaBonusow.PunktyZaZniszczonyKamien;
+        Punkty += LogikaBonusow.PunktyZaZniszczonyKamien(kamien);
     }
 
     void Update()

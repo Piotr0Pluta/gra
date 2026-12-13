@@ -8,6 +8,7 @@ namespace Game.Przeszkody
         public Kamien prefab;
         public float waga;
         public int rozmiarPuli;
+        public int punkty;
     }
 
     /// <summary>

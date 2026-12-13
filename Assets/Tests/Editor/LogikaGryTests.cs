@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using Game.Przeszkody;
 
 namespace GRA.Tests
 {
@@ -97,8 +98,16 @@ namespace GRA.Tests
         [Test]
         public void Punkty_RosnaZKazdymOminietyKamieniem()
         {
-            Assert.AreEqual(1, LogikaGry.PunktyZaOminietyKamien(0));
-            Assert.AreEqual(8, LogikaGry.PunktyZaOminietyKamien(7));
+            KonfiguracjaKamieni konfig = ScriptableObject.CreateInstance<KonfiguracjaKamieni>();
+            konfig.warianty = new WariantKamienia[3];
+            konfig.warianty[0] = new WariantKamienia { punkty = 10 };
+            konfig.warianty[1] = new WariantKamienia { punkty = 20 };
+            konfig.warianty[2] = new WariantKamienia { punkty = 30 };
+
+            Assert.AreEqual(10, LogikaGry.PunktyZaOminietyKamien(0, 0, konfig));
+            Assert.AreEqual(27, LogikaGry.PunktyZaOminietyKamien(7, 1, konfig));
+
+            ScriptableObject.DestroyImmediate(konfig);
         }
 
         [Test]

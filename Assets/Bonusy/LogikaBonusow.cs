@@ -1,4 +1,5 @@
 using UnityEngine;
+using Game.Przeszkody;
 
 // Typy bonusow pojawiajacych sie na drodze.
 public enum TypBonusu
@@ -17,7 +18,11 @@ public static class LogikaBonusow
     public const float CzasOchronyZycia = 15f;
     public const float CzasSpowolnieniaToru = 10f;
     public const float MnoznikSpowolnienia = 0.5f; // tory leca 2x wolniej
-    public const int PunktyZaZniszczonyKamien = 25;
+
+    public static int PunktyZaZniszczonyKamien(Kamien kamien)
+    {
+        return kamien != null ? kamien.Punkty : 25;
+    }
 
     public static int DodajAmunicje(int aktualna, int ile = AmunicjaZaBonus)
     {

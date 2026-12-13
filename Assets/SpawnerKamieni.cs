@@ -71,7 +71,7 @@ public class SpawnerKamieni : MonoBehaviour
                 createFunc: () =>
                 {
                     Kamien kamien = Instantiate(wariant.prefab, kontener.transform);
-                    kamien.Inicjalizuj(indeks, ZwolnijKamien);
+                    kamien.Inicjalizuj(indeks, wariant.punkty, ZwolnijKamien);
                     return kamien;
                 },
                 actionOnGet: k => k.gameObject.SetActive(true),
@@ -167,7 +167,7 @@ public class SpawnerKamieni : MonoBehaviour
             {
                 if (gracz != null)
                 {
-                    gracz.DodajPunkt();
+                    gracz.DodajPunkt(kamien, konfiguracja);
                 }
                 ZwolnijKamien(kamien);
             }

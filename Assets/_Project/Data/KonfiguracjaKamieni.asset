@@ -16,11 +16,14 @@ MonoBehaviour:
   - prefab: {fileID: 4941537879550422190, guid: 17c678dc0ff10d04ca380fa3d7b63802, type: 3}
     waga: 0.4
     rozmiarPuli: 8
+    punkty: 10
   - prefab: {fileID: 3669445690454942112, guid: ea19cc91395949c4d86028ec837a40e7, type: 3}
     waga: 0.4
     rozmiarPuli: 8
+    punkty: 20
   - prefab: {fileID: 1085150397797864787, guid: 2b1a5e625a7f03244b1dc740b9589c38, type: 3}
     waga: 0.2
     rozmiarPuli: 4
+    punkty: 30
   wysokoscNawierzchni: 0.1
   polowaSzerokosciDrogi: 3

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using UnityEngine;
+using Game.Przeszkody;
 
 // Czysta logika gry, oddzielona od MonoBehaviour - dzieki temu mozna ja
 // testowac jednostkowo w katalogu Assets/Tests.
@@ -60,9 +61,13 @@ public static class LogikaGry
         return aktualneZycia <= 0;
     }
 
-    public static int PunktyZaOminietyKamien(int aktualnePunkty)
+    public static int PunktyZaOminietyKamien(int aktualnePunkty, int indeksWariantu, KonfiguracjaKamieni konfiguracja)
     {
-        return aktualnePunkty + 1;
+        if (konfiguracja == null || konfiguracja.warianty == null || indeksWariantu < 0 || indeksWariantu >= konfiguracja.warianty.Length)
+        {
+            return aktualnePunkty + 1;
+        }
+        return aktualnePunkty + konfiguracja.warianty[indeksWariantu].punkty;
     }
 
     public static string TekstPunktow(int aktualnePunkty)
