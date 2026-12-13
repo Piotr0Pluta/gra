@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95eb1ea33949ca542929dab1030a7202, type: 3}
+  m_Name: KonfiguracjaTerenu
+  m_EditorClassIdentifier: GRA.Runtime::Game.Sceneria.KonfiguracjaTerenu
+  dlugoscSegmentu: 22
+  offsetOdDrogi: 2.5
+  zapasPrzod: 3
+  warianty:
+  - prefab: {fileID: 6224377923503226321, guid: 7ed89751250ac77419c2342d0d256d37, type: 3}
+    waga: 3
+    rozmiarPuli: 8
+  - prefab: {fileID: 7895456527332283435, guid: 4874368bdbdd4be459aa1b9c7f75a887, type: 3}
+    waga: 2
+    rozmiarPuli: 8
+  - prefab: {fileID: 8073244015831106917, guid: a2232c5857ed1ce4c8af7ae4aae410be, type: 3}
+    waga: 2
+    rozmiarPuli: 8
+  - prefab: {fileID: 1414595260557122472, guid: 010e7782f712018479a5be0602666b98, type: 3}
+    waga: 1
+    rozmiarPuli: 8
+  szansaObsadzeniaPunktu: 0.6
+  maxDrzewNaSegment: 8

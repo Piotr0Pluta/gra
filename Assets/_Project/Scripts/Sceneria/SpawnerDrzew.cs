@@ -8,13 +8,20 @@ namespace Game.Sceneria
 {
     public class SpawnerDrzew : MonoBehaviour
     {
+        // Pula nigdy nie może przekroczyć maxSize, bo wtedy zwalniane drzewo byłoby porzucone.
+        private const int MinimalnyMaxSizePuli = 64;
+
         [SerializeField]
         private KonfiguracjaDrzew konfiguracja;
 
         [SerializeField]
         private SpawnerKamieni spawnerKamieni;
 
+        [SerializeField]
+        private bool losoweSkupiska = false;
+
         private ObjectPool<Transform>[] puleDrzew;
+        private System.Random los;
         private float[] sumyWagDrzew;
         private List<Transform> aktywne;
         private List<int> indeksyWariantow;
@@ -96,16 +103,17 @@ namespace Game.Sceneria
                     },
                     actionOnGet: t => t.gameObject.SetActive(true),
                     actionOnRelease: t => t.gameObject.SetActive(false),
-                    actionOnDestroy: t => Destroy(t.gameObject),
                     collectionCheck: false,
                     defaultCapacity: wariant.rozmiarPuli,
-                    maxSize: wariant.rozmiarPuli * 2
+                    maxSize: Mathf.Max(MinimalnyMaxSizePuli, wariant.rozmiarPuli * 4)
                 );
             }
 
             int calkowitaPojemnosc = sumaRozmiarowPul * 2;
             aktywne = new List<Transform>(calkowitaPojemnosc);
             indeksyWariantow = new List<int>(calkowitaPojemnosc);
+
+            los = new System.Random();
 
             // Prewarm – nie robię pełnego prewarmu, bo mogłoby to zużyć pamięć na niepotrzebne obiekty przed startem gry
             // Zostawiam to do dynamicznego spawnu przy uruchomieniu
@@ -114,6 +122,11 @@ namespace Game.Sceneria
         void Start()
         {
             if (spawnerKamieni == null || konfiguracja == null)
+            {
+                return;
+            }
+
+            if (!losoweSkupiska)
             {
                 return;
             }
@@ -144,12 +157,15 @@ namespace Game.Sceneria
             float predkosc = spawnerKamieni.AktualnaPredkoscToru();
             float dz = predkosc * Time.deltaTime;
 
-            dystansDoSpawnu -= dz;
-            if (dystansDoSpawnu <= 0f)
+            if (losoweSkupiska)
             {
-                float zRozpoczecia = spawnerKamieni.zRozpoczecia;
-                SpawnSkupisko(zRozpoczecia);
-                dystansDoSpawnu = Random.Range(konfiguracja.OdstepZMin, konfiguracja.OdstepZMax);
+                dystansDoSpawnu -= dz;
+                if (dystansDoSpawnu <= 0f)
+                {
+                    float zRozpoczecia = spawnerKamieni.zRozpoczecia;
+                    SpawnSkupisko(zRozpoczecia);
+                    dystansDoSpawnu = Random.Range(konfiguracja.OdstepZMin, konfiguracja.OdstepZMax);
+                }
             }
 
             PrzesuwajDrzewa(dz);
@@ -161,25 +177,35 @@ namespace Game.Sceneria
 
             for (int i = aktywne.Count - 1; i >= 0; i--)
             {
-                Transform t = aktywne[i];
-                t.Translate(0f, 0f, -dz, Space.World);
-
-                if (t.position.z <= zZnikniecia)
+                Transform tr = aktywne[i];
+                if (tr == null)
                 {
-                    int indeksWariantu = indeksyWariantow[i];
-                    puleDrzew[indeksWariantu].Release(t);
+                    UsunAktywne(i);
+                    continue;
+                }
 
-                    int ostatniIndeks = aktywne.Count - 1;
-                    if (i < ostatniIndeks)
-                    {
-                        aktywne[i] = aktywne[ostatniIndeks];
-                        indeksyWariantow[i] = indeksyWariantow[ostatniIndeks];
-                    }
+                tr.Translate(0f, 0f, -dz, Space.World);
 
-                    aktywne.RemoveAt(ostatniIndeks);
-                    indeksyWariantow.RemoveAt(ostatniIndeks);
+                if (tr.position.z <= zZnikniecia)
+                {
+                    puleDrzew[indeksyWariantow[i]].Release(tr);
+                    UsunAktywne(i);
                 }
             }
+        }
+
+        // Swap-remove z obu równoległych list (bez przesuwania elementów i bez alokacji).
+        void UsunAktywne(int indeks)
+        {
+            int ostatniIndeks = aktywne.Count - 1;
+            if (indeks < ostatniIndeks)
+            {
+                aktywne[indeks] = aktywne[ostatniIndeks];
+                indeksyWariantow[indeks] = indeksyWariantow[ostatniIndeks];
+            }
+
+            aktywne.RemoveAt(ostatniIndeks);
+            indeksyWariantow.RemoveAt(ostatniIndeks);
         }
 
         void SpawnSkupisko(float z)
@@ -192,8 +218,6 @@ namespace Game.Sceneria
             float polowaDrogi = spawnerKamieni.PolowaSzerokosciDrogi;
             float margines = konfiguracja.MarginesOdDrogi;
             float minX = LogikaDrzew.MinimalnyX(polowaDrogi, margines);
-
-            System.Random los = new System.Random();
 
             // Losowanie strony (lewa/prawa)
             bool lewaStrona = Random.value < 0.5f;
@@ -254,24 +278,54 @@ namespace Game.Sceneria
                 return false;
             }
 
-            // Ochrona: nie pozwól spawnować, jeśli pula jest wyczerpana
-            // Przyjmujemy, że pulę można wyczerpać maksymalnie do maxSize
-            // Tutaj uproszczenie: po prostu zwracamy true – pula zarządza maksymalnym rozmiarem sama
-            // Gdy maxSize jest osiągnięta, ObjectPool.Get() zwróci istniejący obiekt z puli (lub nowy, jeśli nie ma wolnych)
-            // Jednakże w naszej implementacji z Listą aktywnych, musimy zaimplementować limit sami
-            // Zastosowanie: jeśli liczba aktywnych obiektów danego wariantu >= maxSize, pomin spawn
-            // Ale ponieważ ObjectPool nie udostępnia liczby aktywnych obiektów, używamy prostszego podejścia:
-            // Używamy aktywne.Count i sumy rozmiarów pul jako orientacyjnego limitu
-
             return true;
+        }
+
+        public bool PosadzDrzewo(Vector3 pozycja)
+        {
+            if (spawnerKamieni == null || konfiguracja == null)
+            {
+                return false;
+            }
+
+            int indeksWariantu = LogikaDrzew.WybierzWariant(Random.value, sumyWagDrzew);
+
+            if (PulaDostepna(indeksWariantu))
+            {
+                Transform drzewo = puleDrzew[indeksWariantu].Get();
+                if (drzewo == null)
+                {
+                    return false;
+                }
+
+                drzewo.position = pozycja;
+
+                float skala = Random.Range(konfiguracja.SkalaMin, konfiguracja.SkalaMax);
+                drzewo.localScale = Vector3.one * skala;
+
+                float obrotY = Random.Range(0f, 360f);
+                drzewo.rotation = Quaternion.Euler(0f, obrotY, 0f);
+
+                aktywne.Add(drzewo);
+                indeksyWariantow.Add(indeksWariantu);
+
+                return true;
+            }
+
+            return false;
         }
 
         public void ZwolnijWszystkie()
         {
             for (int i = aktywne.Count - 1; i >= 0; i--)
             {
-                int indeksWariantu = indeksyWariantow[i];
-                puleDrzew[indeksWariantu].Release(aktywne[i]);
+                Transform tr = aktywne[i];
+                if (tr == null)
+                {
+                    continue;
+                }
+
+                puleDrzew[indeksyWariantow[i]].Release(tr);
             }
             aktywne.Clear();
             indeksyWariantow.Clear();
