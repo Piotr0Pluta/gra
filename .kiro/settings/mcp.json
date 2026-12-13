@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "unityMCP": {
+      "url": "http://127.0.0",
+      "type": "http",
+      "env": {},
+      "disabled": false,
+      "autoApprove": [
+        "manage_editor",
+        "execute_code",
+        "manage_gameobject",
+        "manage_scene",
+        "manage_script",
+        "read_console",
+        "find_gameobjects",
+        "run_tests"
+      ]
+    }
+  }
+}

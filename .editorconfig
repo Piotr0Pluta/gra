@@ -1,0 +1,9 @@
+root = true
+
+# Wyciszenie bledow analizatora Unity (UAC000x), ktore w tym projekcie
+# pojawiaja sie w kodzie zewnetrznych pakietow (m.in. com.unity.ide.kiro)
+# i blokuja kompilacje Assembly-CSharp oraz wejscie w tryb play.
+[*.cs]
+dotnet_diagnostic.UAC0005.severity = none
+dotnet_diagnostic.UAC0006.severity = none
+dotnet_diagnostic.UAC0007.severity = none
