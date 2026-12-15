@@ -1,0 +1,15 @@
+{
+  "name": "Game.Editor",
+  "rootNamespace": "",
+  "references": [
+    "GRA.Runtime",
+    "Game.Przeszkody"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "overrideReferencedAssemblyList": false
+}

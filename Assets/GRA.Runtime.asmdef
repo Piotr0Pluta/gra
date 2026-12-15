@@ -4,7 +4,8 @@
     "references": [
         "Unity.InputSystem",
         "UnityEngine.UI",
-        "Game.Przeszkody"
+        "Game.Przeszkody",
+        "GUID:1ed07ff861e5f468287b0baef844706d"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
