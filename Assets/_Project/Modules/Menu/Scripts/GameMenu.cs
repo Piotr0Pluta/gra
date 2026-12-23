@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using Game.Core;
+using Game.UI;
 
-// Start menu: "Start game" button, and "Restart" after game over
-// along with score summary.
+// Game Menu with countdown and game over panel.
 // Click/touch detection directly on button rectangle
 // (Input System), without EventSystem - UI Input System module without
 // assigned action asset did not generate click events.
@@ -17,7 +19,22 @@ public class GameMenu : MonoBehaviour
     private Text titleText;
     private Text scoreText;
     private Text buttonLabel;
+    private Text countdownText;
     private bool menuVisible;
+    private bool countdownActive;
+    private float countdownTime;
+    private int countdownValue;
+
+    // Home button UI
+    private RectTransform homeRect;
+    private GameObject confirmPanel;
+    private RectTransform confirmYesRect;
+    private RectTransform confirmNoRect;
+    private bool confirmVisible;
+    private float timeScaleBeforeConfirm;
+
+    [SerializeField]
+    private Sprite homeButtonSprite;
 
     void Start()
     {
@@ -26,7 +43,7 @@ public class GameMenu : MonoBehaviour
         bonusSpawner = FindAnyObjectByType<BonusSpawner>();
 
         CreateMenu();
-        ShowStartMenu();
+        ShowCountdown();
     }
 
     void Update()
@@ -36,7 +53,66 @@ public class GameMenu : MonoBehaviour
             return;
         }
 
-        if (menuVisible && ButtonClicked())
+        // Read input once per frame
+        Vector2? clickPos = ClickPosition();
+
+        // 1. Handle confirmation panel (if open)
+        if (confirmVisible && clickPos != null)
+        {
+            if (PointInButton(confirmYesRect, clickPos.Value))
+            {
+                GoHome();
+                return;
+            }
+            if (PointInButton(confirmNoRect, clickPos.Value))
+            {
+                CloseConfirm();
+                return;
+            }
+            // Click outside buttons does nothing
+            return;
+        }
+
+        // 2. Handle home button
+        if (clickPos != null && PointInButton(homeRect, clickPos.Value))
+        {
+            if (menuVisible)
+            {
+                // On game over screen: go home immediately
+                GoHome();
+            }
+            else
+            {
+                // During gameplay: open confirmation
+                OpenConfirm();
+            }
+            return;
+        }
+
+        // 3. Original countdown logic
+        if (countdownActive)
+        {
+            countdownTime -= Time.unscaledDeltaTime;
+            if (countdownTime <= 0f)
+            {
+                countdownValue--;
+                if (countdownValue > 0)
+                {
+                    countdownTime = 1f;
+                    countdownText.text = countdownValue.ToString();
+                }
+                else
+                {
+                    countdownActive = false;
+                    Time.timeScale = 1f;
+                    countdownText.gameObject.SetActive(false);
+                }
+            }
+            return;
+        }
+
+        // 4. Original game over menu logic
+        if (menuVisible && ButtonClicked(clickPos))
         {
             StartGame();
             return;
@@ -64,9 +140,8 @@ public class GameMenu : MonoBehaviour
         return null;
     }
 
-    private bool ButtonClicked()
+    private bool ButtonClicked(Vector2? position)
     {
-        Vector2? position = ClickPosition();
         if (position == null)
         {
             return false;
@@ -96,7 +171,7 @@ public class GameMenu : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1080f, 1920f);
 
-        overlay = new GameObject("MainMenu", typeof(Image));
+        overlay = new GameObject("GameOverPanel", typeof(Image));
         RectTransform background = (RectTransform)overlay.transform;
         background.SetParent(canvasGO.transform, false);
         background.anchorMin = Vector2.zero;
@@ -104,6 +179,7 @@ public class GameMenu : MonoBehaviour
         background.offsetMin = Vector2.zero;
         background.offsetMax = Vector2.zero;
         overlay.GetComponent<Image>().color = new Color(0.05f, 0.05f, 0.08f, 0.85f);
+        overlay.SetActive(false);
 
         titleText = CreateText(overlay.transform, "TitleText",
             new Vector2(0.5f, 0.8f), new Vector2(0.5f, 0.5f), Vector2.zero, 72, TextAnchor.MiddleCenter);
@@ -111,7 +187,164 @@ public class GameMenu : MonoBehaviour
         scoreText = CreateText(overlay.transform, "ScoreText",
             new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.5f), Vector2.zero, 44, TextAnchor.MiddleCenter);
 
-        GameObject buttonGO = new GameObject("StartButton", typeof(Image));
+        countdownText = CreateText(canvasGO.transform, "CountdownText",
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 120, TextAnchor.MiddleCenter);
+        countdownText.fontSize = 140;
+        countdownText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        countdownText.verticalOverflow = VerticalWrapMode.Overflow;
+        countdownText.enabled = false;
+
+        // Home button (SafeArea-rooted)
+        GameObject safeAreaRootGO = new GameObject("SafeAreaRoot", typeof(RectTransform), typeof(Game.UI.SafeArea));
+        RectTransform safeAreaRoot = (RectTransform)safeAreaRootGO.transform;
+        safeAreaRoot.SetParent(canvasGO.transform, false);
+        safeAreaRoot.anchorMin = Vector2.zero;
+        safeAreaRoot.anchorMax = Vector2.one;
+        safeAreaRoot.offsetMin = Vector2.zero;
+        safeAreaRoot.offsetMax = Vector2.zero;
+        safeAreaRoot.sizeDelta = Vector2.zero;
+
+        GameObject homeButtonGO = new GameObject("HomeButton", typeof(Image), typeof(UnityEngine.UI.Button));
+        homeRect = (RectTransform)homeButtonGO.transform;
+        homeRect.SetParent(safeAreaRootGO.transform, false);
+        homeRect.anchorMin = new Vector2(1f, 0f);
+        homeRect.anchorMax = new Vector2(1f, 0f);
+        homeRect.pivot = new Vector2(1f, 0f);
+        homeRect.anchoredPosition = new Vector2(-32f, 32f);
+        homeRect.sizeDelta = new Vector2(100f, 100f);
+        homeButtonGO.GetComponent<Image>().color = new Color(0.1f, 0.11f, 0.14f, 0.72f);
+
+        // Use homeButtonSprite if assigned, otherwise log warning and use solid background
+        Image homeImage = homeButtonGO.GetComponent<Image>();
+        if (homeButtonSprite != null)
+        {
+            homeImage.sprite = homeButtonSprite;
+            homeImage.type = Image.Type.Sliced;
+            homeImage.pixelsPerUnitMultiplier = 0.5f;
+        }
+        else
+        {
+            Debug.LogWarning("GameMenu: homeButtonSprite not assigned. Using solid background.");
+        }
+
+        // Create Icon container
+        GameObject iconGO = new GameObject("Icon", typeof(RectTransform));
+        RectTransform iconRect = (RectTransform)iconGO.transform;
+        iconRect.SetParent(homeButtonGO.transform, false);
+        iconRect.anchorMin = new Vector2(0.5f, 0.5f);
+        iconRect.anchorMax = new Vector2(0.5f, 0.5f);
+        iconRect.pivot = new Vector2(0.5f, 0.5f);
+        iconRect.anchoredPosition = Vector2.zero;
+        iconRect.sizeDelta = new Vector2(60f, 56f);
+
+        // RoofClip with RectMask2D (pivot bottom, position adjusted)
+        GameObject roofClipGO = new GameObject("RoofClip", typeof(RectTransform), typeof(RectMask2D));
+        RectTransform roofClipRect = (RectTransform)roofClipGO.transform;
+        roofClipRect.SetParent(iconGO.transform, false);
+        roofClipRect.anchorMin = new Vector2(0.5f, 0.5f);
+        roofClipRect.anchorMax = new Vector2(0.5f, 0.5f);
+        roofClipRect.pivot = new Vector2(0.5f, 0f);
+        roofClipRect.anchoredPosition = new Vector2(0f, -2f);
+        roofClipRect.sizeDelta = new Vector2(60f, 30f);
+
+        // Roof (Image, rotated 45° to form triangle via mask)
+        GameObject roofGO = new GameObject("Roof", typeof(Image));
+        RectTransform roofRect = (RectTransform)roofGO.transform;
+        roofRect.SetParent(roofClipRect, false);
+        roofRect.anchorMin = new Vector2(0.5f, 0f);
+        roofRect.anchorMax = new Vector2(0.5f, 0f);
+        roofRect.pivot = new Vector2(0.5f, 0.5f);
+        roofRect.anchoredPosition = Vector2.zero;
+        roofRect.sizeDelta = new Vector2(40f, 40f);
+        roofRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        roofGO.GetComponent<Image>().color = new Color(0.93f, 0.94f, 0.96f, 1f);
+        roofGO.GetComponent<Image>().raycastTarget = false;
+
+        // Wall (Image)
+        GameObject wallGO = new GameObject("Wall", typeof(Image));
+        RectTransform wallRect = (RectTransform)wallGO.transform;
+        wallRect.SetParent(iconGO.transform, false);
+        wallRect.anchorMin = new Vector2(0.5f, 0.5f);
+        wallRect.anchorMax = new Vector2(0.5f, 0.5f);
+        wallRect.pivot = new Vector2(0.5f, 0.5f);
+        wallRect.anchoredPosition = new Vector2(0f, -14f);
+        wallRect.sizeDelta = new Vector2(40f, 26f);
+        wallGO.GetComponent<Image>().color = new Color(0.93f, 0.94f, 0.96f, 1f);
+        wallGO.GetComponent<Image>().raycastTarget = false;
+
+        // Door (Image)
+        GameObject doorGO = new GameObject("Door", typeof(Image));
+        RectTransform doorRect = (RectTransform)doorGO.transform;
+        doorRect.SetParent(iconGO.transform, false);
+        doorRect.anchorMin = new Vector2(0.5f, 0.5f);
+        doorRect.anchorMax = new Vector2(0.5f, 0.5f);
+        doorRect.pivot = new Vector2(0.5f, 0.5f);
+        doorRect.anchoredPosition = new Vector2(0f, -19f);
+        doorRect.sizeDelta = new Vector2(12f, 16f);
+        doorGO.GetComponent<Image>().color = new Color(0.1f, 0.11f, 0.14f, 1f);
+        doorGO.GetComponent<Image>().raycastTarget = false;
+
+        // Confirm panel (full screen, half-transparent)
+        confirmPanel = new GameObject("ConfirmPanel", typeof(Image));
+        RectTransform confirmPanelRect = (RectTransform)confirmPanel.transform;
+        confirmPanelRect.SetParent(canvasGO.transform, false);
+        confirmPanelRect.anchorMin = Vector2.zero;
+        confirmPanelRect.anchorMax = Vector2.one;
+        confirmPanelRect.offsetMin = Vector2.zero;
+        confirmPanelRect.offsetMax = Vector2.zero;
+        confirmPanel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
+        confirmPanel.SetActive(false);
+
+        // Confirm text
+        GameObject confirmTextGO = new GameObject("ConfirmText", typeof(Text));
+        RectTransform confirmTextRect = (RectTransform)confirmTextGO.transform;
+        confirmTextRect.SetParent(confirmPanel.transform, false);
+        confirmTextRect.anchorMin = new Vector2(0.5f, 0.7f);
+        confirmTextRect.anchorMax = new Vector2(0.5f, 0.7f);
+        confirmTextRect.pivot = new Vector2(0.5f, 0.5f);
+        confirmTextRect.anchoredPosition = Vector2.zero;
+        confirmTextRect.sizeDelta = new Vector2(600f, 150f);
+        Text confirmText = confirmTextGO.GetComponent<Text>();
+        confirmText.font = GetFont();
+        confirmText.fontSize = 48;
+        confirmText.alignment = TextAnchor.MiddleCenter;
+        confirmText.color = Color.white;
+        confirmText.text = "Wyjść do menu?\nPostęp biegu zostanie utracony";
+        confirmText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        confirmText.verticalOverflow = VerticalWrapMode.Overflow;
+
+        // Yes button
+        GameObject yesButtonGO = new GameObject("ConfirmYes", typeof(Image));
+        confirmYesRect = (RectTransform)yesButtonGO.transform;
+        confirmYesRect.SetParent(confirmPanel.transform, false);
+        confirmYesRect.anchorMin = new Vector2(0.5f, 0.42f);
+        confirmYesRect.anchorMax = new Vector2(0.5f, 0.42f);
+        confirmYesRect.pivot = new Vector2(0.5f, 0.5f);
+        confirmYesRect.anchoredPosition = new Vector2(-170f, 0f);
+        confirmYesRect.sizeDelta = new Vector2(300f, 130f);
+        yesButtonGO.GetComponent<Image>().color = new Color(0.16f, 0.55f, 0.24f, 1f);
+
+        Text yesLabel = CreateText(confirmYesRect, "YesLabel",
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 46, TextAnchor.MiddleCenter);
+        yesLabel.text = "Tak";
+
+        // No button
+        GameObject noButtonGO = new GameObject("ConfirmNo", typeof(Image));
+        confirmNoRect = (RectTransform)noButtonGO.transform;
+        confirmNoRect.SetParent(confirmPanel.transform, false);
+        confirmNoRect.anchorMin = new Vector2(0.5f, 0.42f);
+        confirmNoRect.anchorMax = new Vector2(0.5f, 0.42f);
+        confirmNoRect.pivot = new Vector2(0.5f, 0.5f);
+        confirmNoRect.anchoredPosition = new Vector2(170f, 0f);
+        confirmNoRect.sizeDelta = new Vector2(300f, 130f);
+        noButtonGO.GetComponent<Image>().color = new Color(0.55f, 0.2f, 0.2f, 1f);
+
+        Text noLabel = CreateText(confirmNoRect, "NoLabel",
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 46, TextAnchor.MiddleCenter);
+        noLabel.text = "Nie";
+
+        // Existing restart button
+        GameObject buttonGO = new GameObject("RestartButton", typeof(Image));
         buttonRect = (RectTransform)buttonGO.transform;
         buttonRect.SetParent(overlay.transform, false);
         buttonRect.anchorMin = new Vector2(0.5f, 0.4f);
@@ -125,12 +358,14 @@ public class GameMenu : MonoBehaviour
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 46, TextAnchor.MiddleCenter);
     }
 
-    private void ShowStartMenu()
+    private void ShowCountdown()
     {
-        titleText.text = "Ucieczka przed kamieniami";
-        scoreText.gameObject.SetActive(false);
-        buttonLabel.text = "Rozpocznij gre";
-        ShowOverlay();
+        countdownValue = 3;
+        countdownTime = 1f;
+        countdownActive = true;
+        countdownText.enabled = true;
+        countdownText.text = countdownValue.ToString();
+        Time.timeScale = 0f;
     }
 
     private void ShowGameOverMenu()
@@ -139,44 +374,44 @@ public class GameMenu : MonoBehaviour
         scoreText.gameObject.SetActive(true);
         scoreText.text = "Czas: " + GameLogic.FormatTime(player.GameTime)
             + "   |   " + GameLogic.PointsText(player.Points);
-        buttonLabel.text = "Rozpocznij ponownie";
+        buttonLabel.text = "Restart";
         ShowOverlay();
     }
 
     private void ShowOverlay()
     {
-        Time.timeScale = 0f;
         menuVisible = true;
         overlay.SetActive(true);
     }
 
+    // Home button methods
+    private void OpenConfirm()
+    {
+        timeScaleBeforeConfirm = Time.timeScale;
+        Time.timeScale = 0f;
+        confirmVisible = true;
+        confirmPanel.SetActive(true);
+    }
+
+    private void CloseConfirm()
+    {
+        confirmPanel.SetActive(false);
+        confirmVisible = false;
+        Time.timeScale = timeScaleBeforeConfirm;
+    }
+
+    private void GoHome()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneNames.MainMenu);
+    }
+
     private void StartGame()
     {
-        if (player != null)
-        {
-            player.ResetState();
-        }
-
-        if (spawner != null)
-        {
-            spawner.Reset();
-            spawner.ReleaseAll();
-        }
-
-        foreach (GameObject projectile in GameObject.FindGameObjectsWithTag("Projectile"))
-        {
-            Destruction.DestroyObject(projectile);
-        }
-
-        if (bonusSpawner != null)
-        {
-            bonusSpawner.ReturnAll();
-            bonusSpawner.Reset();
-        }
-
         overlay.SetActive(false);
         menuVisible = false;
         Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneNames.EndlessRunner);
     }
 
     private Text CreateText(
@@ -215,5 +450,20 @@ public class GameMenu : MonoBehaviour
             font = Resources.GetBuiltinResource<Font>("Arial.ttf");
         }
         return font;
+    }
+
+    // Check if screen point touches home button or full confirm panel
+    public bool IsScreenPointOnMenuUI(Vector2 screenPos)
+    {
+        if (confirmVisible)
+        {
+            // Panel is visible - block entire screen
+            return true;
+        }
+        if (homeRect != null)
+        {
+            return PointInButton(homeRect, screenPos);
+        }
+        return false;
     }
 }

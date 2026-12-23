@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93aa67d6dd031904aadbdfcfe4abca52, type: 3}
+  m_Name: Stage_01_Lowland
+  m_EditorClassIdentifier: GRA.Runtime::Game.Core.StageDefinition
+  stageId: Stage_01_Lowland
+  displayName: Lowland
+  terrain: {fileID: 11400000, guid: eafcbad1c9eb4744fa3c16c1f3decad5, type: 2}
+  stones: {fileID: 11400000, guid: e8e9e4bd071f66941bf68f014ca51f4b, type: 2}
+  speedMultiplier: 1
+  mapPosition: {x: 0, y: 0}

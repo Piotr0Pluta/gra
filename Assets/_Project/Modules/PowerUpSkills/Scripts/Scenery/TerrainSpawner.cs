@@ -36,6 +36,12 @@ namespace Game.Scenery
 
         private const int chainCount = 2;
 
+        // Called by RunBootstrap (execution order -100) before this component's Awake.
+        public void SetTerrainConfig(TerrainConfig config)
+        {
+            terrainConfig = config;
+        }
+
         void Awake()
         {
             if (terrainConfig == null)
@@ -398,6 +404,15 @@ namespace Game.Scenery
                     segmentPools[chain[j].VariantIndex].Release(chain[j]);
                 }
                 chain.Clear();
+                zPositions[i] = float.MinValue;
+            }
+        }
+
+        void OnDestroy()
+        {
+            for (int i = 0; i < chainCount; i++)
+            {
+                segmentChains[i].Clear();
                 zPositions[i] = float.MinValue;
             }
         }

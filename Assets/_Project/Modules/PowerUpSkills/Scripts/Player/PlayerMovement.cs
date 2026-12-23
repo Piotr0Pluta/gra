@@ -25,6 +25,9 @@ public class PlayerMovement : MonoBehaviour
     // Player bonuses (ammo, life protection, track slowdown)
     public BonusState Bonuses { get; private set; }
 
+    // Reference to GameMenu for UI protection
+    private GameMenu gameMenuCache;
+
     void Start()
     {
         Bonuses = GetComponent<BonusState>();
@@ -32,6 +35,8 @@ public class PlayerMovement : MonoBehaviour
         {
             Bonuses = gameObject.AddComponent<BonusState>();
         }
+
+        gameMenuCache = FindAnyObjectByType<GameMenu>();
 
         ResetState();
     }
@@ -64,6 +69,22 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        // Skip input if UI is overlaying (home button active)
+        // Use Input System: Mouse.current.position.ReadValue() is non-allocating per frame
+        Vector2 mousePos;
+        if (Mouse.current != null)
+        {
+            mousePos = Mouse.current.position.ReadValue();
+        }
+        else
+        {
+            mousePos = new Vector2(-9999f, -9999f); // out of screen, no UI hit
+        }
+        if (gameMenuCache != null && gameMenuCache.IsScreenPointOnMenuUI(mousePos))
+        {
+            return;
+        }
+
         // Player runs in place - only left/right steering
         float slideOffset = 0f;
 

@@ -20,6 +20,7 @@ namespace Game.UI
             previousWidth = Screen.width;
             previousHeight = Screen.height;
             previousSafeArea = Screen.safeArea;
+            UpdateAnchors();
         }
 
         void Update()
