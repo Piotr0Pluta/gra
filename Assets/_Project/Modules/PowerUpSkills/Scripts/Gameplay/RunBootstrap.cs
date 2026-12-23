@@ -18,7 +18,7 @@ namespace Game.Gameplay
             Time.timeScale = 1f;
 
             StageCatalog catalog = null;
-            StageDefinition stage = GameSession.SelectedStage;
+            StageDefinition stage = GameSessionData.SelectedStage;
 
             if (stage == null)
             {
@@ -45,12 +45,13 @@ namespace Game.Gameplay
 
             if (stoneSpawner != null)
             {
-                stoneSpawner.stoneSpeed *= stage.SpeedMultiplier;
+                stoneSpawner.stoneSpeed = stage.StartSpeed;
+                stoneSpawner.obstacleDensity = stage.ObstacleDensity;
             }
 
             if (player != null)
             {
-                player.roadLimit *= stage.SpeedMultiplier;
+                player.roadLimit = stage.StartSpeed;
             }
         }
     }

@@ -12,6 +12,11 @@ namespace Game.Menu
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button closeSettingsButton;
         [SerializeField] private Button backButton;
+        [SerializeField] private Button moduleSelectButton;
+        [SerializeField] private Button moduleWorldMapButton;
+        [SerializeField] private Button modulePowerUpSkillsButton;
+        [SerializeField] private Button closeModuleSelectButton;
+        [SerializeField] private GameObject moduleSelectPanel;
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private Slider volumeSlider;
         [SerializeField] private Toggle highQualityToggle;
@@ -28,6 +33,14 @@ namespace Game.Menu
                 closeSettingsButton.onClick.AddListener(OnCloseSettingsClicked);
             if (backButton != null)
                 backButton.onClick.AddListener(OnBackClicked);
+            if (moduleSelectButton != null)
+                moduleSelectButton.onClick.AddListener(OnModuleSelectClicked);
+            if (moduleWorldMapButton != null)
+                moduleWorldMapButton.onClick.AddListener(OnModuleWorldMapClicked);
+            if (modulePowerUpSkillsButton != null)
+                modulePowerUpSkillsButton.onClick.AddListener(OnModulePowerUpSkillsClicked);
+            if (closeModuleSelectButton != null)
+                closeModuleSelectButton.onClick.AddListener(OnCloseModuleSelectClicked);
 
             Time.timeScale = 1f;
 
@@ -56,6 +69,14 @@ namespace Game.Menu
                 closeSettingsButton.onClick.RemoveListener(OnCloseSettingsClicked);
             if (backButton != null)
                 backButton.onClick.RemoveListener(OnBackClicked);
+            if (moduleSelectButton != null)
+                moduleSelectButton.onClick.RemoveListener(OnModuleSelectClicked);
+            if (moduleWorldMapButton != null)
+                moduleWorldMapButton.onClick.RemoveListener(OnModuleWorldMapClicked);
+            if (modulePowerUpSkillsButton != null)
+                modulePowerUpSkillsButton.onClick.RemoveListener(OnModulePowerUpSkillsClicked);
+            if (closeModuleSelectButton != null)
+                closeModuleSelectButton.onClick.RemoveListener(OnCloseModuleSelectClicked);
 
             if (volumeSlider != null)
                 volumeSlider.onValueChanged.RemoveListener(OnVolumeChanged);
@@ -81,6 +102,28 @@ namespace Game.Menu
         void OnCloseSettingsClicked()
         {
             settingsPanel?.SetActive(false);
+        }
+
+        void OnModuleSelectClicked()
+        {
+            if (moduleSelectPanel != null)
+                moduleSelectPanel.SetActive(true);
+        }
+
+        void OnCloseModuleSelectClicked()
+        {
+            if (moduleSelectPanel != null)
+                moduleSelectPanel.SetActive(false);
+        }
+
+        void OnModuleWorldMapClicked()
+        {
+            SceneManager.LoadScene(SceneNames.WorldMap);
+        }
+
+        void OnModulePowerUpSkillsClicked()
+        {
+            SceneManager.LoadScene(SceneNames.PowerUpSkills);
         }
 
         void OnBackClicked()

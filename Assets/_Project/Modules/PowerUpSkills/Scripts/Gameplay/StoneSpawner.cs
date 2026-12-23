@@ -9,6 +9,7 @@ public class StoneSpawner : MonoBehaviour
 {
     [FormerlySerializedAs("tagKamienia")] public string stoneTag = "Stone";
     [FormerlySerializedAs("predkoscKamieni")] public float stoneSpeed = 10f;
+    [FormerlySerializedAs("gęstośćPrzeszkód")] public float obstacleDensity = 1f;
 
     [FormerlySerializedAs("zRozpoczecia")] public float zStart = 60f;
     [FormerlySerializedAs("zZnikniecia")] public float zDespawn = -4f;
@@ -158,7 +159,7 @@ public class StoneSpawner : MonoBehaviour
 
     private void DrawTimeGap()
     {
-        timeToNextStone = Random.Range(0.8f, 2f);
+        timeToNextStone = Random.Range(0.8f / obstacleDensity, 2f / obstacleDensity);
     }
 
     private void SpawnStone()

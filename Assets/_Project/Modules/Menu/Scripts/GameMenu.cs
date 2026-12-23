@@ -16,9 +16,13 @@ public class GameMenu : MonoBehaviour
     private BonusSpawner bonusSpawner;
     private GameObject overlay;
     private RectTransform buttonRect;
+    private RectTransform restartButtonRect;
+    private RectTransform worldMapButtonRect;
     private Text titleText;
     private Text scoreText;
     private Text buttonLabel;
+    private Text restartButtonLabel;
+    private Text worldMapButtonLabel;
     private Text countdownText;
     private bool menuVisible;
     private bool countdownActive;
@@ -115,6 +119,18 @@ public class GameMenu : MonoBehaviour
         if (menuVisible && ButtonClicked(clickPos))
         {
             StartGame();
+            return;
+        }
+
+        if (menuVisible && PointInButton(restartButtonRect, clickPos.Value))
+        {
+            StartGame();
+            return;
+        }
+
+        if (menuVisible && PointInButton(worldMapButtonRect, clickPos.Value))
+        {
+            GoToMap();
             return;
         }
 
@@ -343,9 +359,39 @@ public class GameMenu : MonoBehaviour
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 46, TextAnchor.MiddleCenter);
         noLabel.text = "Nie";
 
-        // Existing restart button
-        GameObject buttonGO = new GameObject("RestartButton", typeof(Image));
-        buttonRect = (RectTransform)buttonGO.transform;
+        // Restart button
+        GameObject restartButtonGO = new GameObject("RestartButton", typeof(Image));
+        this.restartButtonRect = (RectTransform)restartButtonGO.transform;
+        restartButtonRect.SetParent(overlay.transform, false);
+        restartButtonRect.anchorMin = new Vector2(0.5f, 0.5f);
+        restartButtonRect.anchorMax = new Vector2(0.5f, 0.5f);
+        restartButtonRect.pivot = new Vector2(0.5f, 0.5f);
+        restartButtonRect.anchoredPosition = new Vector2(0f, 50f);
+        restartButtonRect.sizeDelta = new Vector2(620f, 140f);
+        restartButtonGO.GetComponent<Image>().color = new Color(0.16f, 0.55f, 0.24f, 1f);
+
+        this.restartButtonLabel = CreateText(restartButtonRect, "RestartButtonLabel",
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 46, TextAnchor.MiddleCenter);
+        restartButtonLabel.text = "Zagraj ponownie";
+
+        // WorldMap button
+        GameObject worldMapButtonGO = new GameObject("WorldMapButton", typeof(Image));
+        this.worldMapButtonRect = (RectTransform)worldMapButtonGO.transform;
+        worldMapButtonRect.SetParent(overlay.transform, false);
+        worldMapButtonRect.anchorMin = new Vector2(0.5f, 0.5f);
+        worldMapButtonRect.anchorMax = new Vector2(0.5f, 0.5f);
+        worldMapButtonRect.pivot = new Vector2(0.5f, 0.5f);
+        worldMapButtonRect.anchoredPosition = new Vector2(0f, -50f);
+        worldMapButtonRect.sizeDelta = new Vector2(620f, 140f);
+        worldMapButtonGO.GetComponent<Image>().color = new Color(0.2f, 0.35f, 0.55f, 1f);
+
+        this.worldMapButtonLabel = CreateText(worldMapButtonRect, "WorldMapButtonLabel",
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 46, TextAnchor.MiddleCenter);
+        worldMapButtonLabel.text = "Mapa miasta";
+
+        // Existing restart button (fallback)
+        GameObject buttonGO = new GameObject("RestartButtonOld", typeof(Image));
+        this.buttonRect = (RectTransform)buttonGO.transform;
         buttonRect.SetParent(overlay.transform, false);
         buttonRect.anchorMin = new Vector2(0.5f, 0.4f);
         buttonRect.anchorMax = new Vector2(0.5f, 0.4f);
@@ -354,7 +400,7 @@ public class GameMenu : MonoBehaviour
         buttonRect.sizeDelta = new Vector2(620f, 140f);
         buttonGO.GetComponent<Image>().color = new Color(0.16f, 0.55f, 0.24f, 1f);
 
-        buttonLabel = CreateText(buttonRect, "ButtonLabel",
+        this.buttonLabel = CreateText(buttonRect, "ButtonLabel",
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, 46, TextAnchor.MiddleCenter);
     }
 
@@ -374,7 +420,8 @@ public class GameMenu : MonoBehaviour
         scoreText.gameObject.SetActive(true);
         scoreText.text = "Czas: " + GameLogic.FormatTime(player.GameTime)
             + "   |   " + GameLogic.PointsText(player.Points);
-        buttonLabel.text = "Restart";
+        if (restartButtonLabel != null) restartButtonLabel.text = "Zagraj ponownie";
+        if (worldMapButtonLabel != null) worldMapButtonLabel.text = "Mapa miasta";
         ShowOverlay();
     }
 
@@ -406,12 +453,18 @@ public class GameMenu : MonoBehaviour
         SceneManager.LoadScene(SceneNames.MainMenu);
     }
 
-    private void StartGame()
+    private void GoToMap()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneNames.WorldMap);
+    }
+
+    public void StartGame()
     {
         overlay.SetActive(false);
         menuVisible = false;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneNames.EndlessRunner);
+        SceneManager.LoadScene(SceneNames.PowerUpSkills);
     }
 
     private Text CreateText(

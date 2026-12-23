@@ -16,4 +16,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a9915ca3ebdc67f4d97a7422424b5308, type: 2}
   - {fileID: 11400000, guid: e913913317493024581a8cab4ee17904, type: 2}
   - {fileID: 11400000, guid: fb3a0de07f4885e4eb6b91956efcd299, type: 2}
+  - {fileID: 0}
+  - {fileID: 11400000, guid: 5ffc92d6d1bb5614686c7764bc2dc175, type: 2}
   defaultStage: {fileID: 11400000, guid: a9915ca3ebdc67f4d97a7422424b5308, type: 2}
