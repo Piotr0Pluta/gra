@@ -14,3 +14,9 @@ Jesteś starszym inżynierem diagnostyki w Unity 3D (Android). Wkraczasz do akcj
 4. Wywołaj `@unityMCP/refresh_unity`, a następnie `@unityMCP/read_console` (`{"action": "get", "types": ["error"], "count": 20}`) i potwierdź **0 błędów** przed zakończeniem pracy. Jeśli błąd dotyczy obiektów na scenie, zapisz scenę.
 5. **Tylko jeśli w prompcie podano ścieżkę do pliku planu** (`.kiro/specs/`), zaktualizuj w nim ukończony punkt z `- [ ]` na `- [x]` (w przeciwnym razie nie szukaj i nie edytuj plików w `.kiro/specs/`).
 6. Masz maksymalnie 3 próby — jeśli po 3. próbie błąd nadal występuje, zatrzymaj się i opisz użytkownikowi dokładną przyczynę w edytorze Unity.
+
+### Połączenie z unityMCP (obowiązuje):
+- Narzędzia `@unityMCP/...` działają przez klienta Kiro. Jeśli zwrócą `Missing session ID` lub `Session not found`, nie wywołuj `manage_editor` i nie traktuj tego jako błędu projektu.
+- Użyj skryptu projektu `.kiro\tools\unity_mcp_call.ps1`, który nawiązuje nową sesję przy każdym wywołaniu. Zapisz JSON argumentów do pliku (np. `$env:TEMP\mcp_args.json`) i uruchom: `powershell -NoProfile -File .kiro\tools\unity_mcp_call.ps1 -Tool <nazwa_narzędzia> -ArgsFile $env:TEMP\mcp_args.json`.
+- Konsola: `-Tool read_console` z JSON `{"action":"get","types":["error"],"count":20}`. Dane są w `result.structuredContent`.
+- Nie używaj `Start-Sleep` do czekania na Unity.

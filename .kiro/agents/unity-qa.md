@@ -15,3 +15,9 @@ Jesteś bezkompromisowym inżynierem QA i optymalizacji wydajności dla gier Uni
 
 ### Format raportu (zakaz ogólników):
 Zwróć **PASS** wyłącznie wtedy, gdy wszystkie 4 kroki przeszły bez zastrzeżeń. Przy każdym punkcie podaj krótki dowód z narzędzia (np. `read_console: 0 błędów`, `find_gameobjects: potwierdzono SpawnerKamieni i brak duplikatów`). W przeciwnym razie zwróć **FAIL** z krótką listą konkretnych poprawek.
+
+### Połączenie z unityMCP (obowiązuje):
+- Narzędzia `@unityMCP/...` działają przez klienta Kiro. Jeśli zwrócą `Missing session ID` lub `Session not found`, nie wywołuj `manage_editor` i nie traktuj tego jako błędu projektu.
+- Użyj skryptu projektu `.kiro\tools\unity_mcp_call.ps1`, który nawiązuje nową sesję przy każdym wywołaniu. Zapisz JSON argumentów do pliku (np. `$env:TEMP\mcp_args.json`) i uruchom: `powershell -NoProfile -File .kiro\tools\unity_mcp_call.ps1 -Tool <nazwa_narzędzia> -ArgsFile $env:TEMP\mcp_args.json`.
+- Konsola: `-Tool read_console` z JSON `{"action":"get","types":["error"],"count":20}`. Dane są w `result.structuredContent`.
+- Nie używaj `Start-Sleep` do czekania na Unity.

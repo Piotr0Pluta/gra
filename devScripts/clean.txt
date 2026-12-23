@@ -1,0 +1,36 @@
+@echo off
+pushd "%~dp0"
+
+echo ========================================================
+echo  CZYSZCZENIE PO REVERCIE (PUSTE FOLDERY + CACHE UNITY)
+echo ========================================================
+echo Upewnij sie, ze edytor Unity jest ZAMKNIETY!
+pause
+
+cd ..
+
+echo.
+echo [1/3] Usuwanie pustych folderow w Assets...
+powershell -NoProfile -Command "Get-ChildItem -Path 'Assets\' -Recurse -Directory | Sort-Object FullName -Descending | Where-Object { (Get-ChildItem -Path $_.FullName -Force).Count -eq 0 } | ForEach-Object { Write-Host 'Usuwam pusty folder:' $_.FullName; Remove-Item -Path $_.FullName -Force }"
+
+echo.
+echo [2/3] Czyszczenie starych bibliotek kompilacji (Library\ScriptAssemblies)...
+if exist "Library\ScriptAssemblies" (
+    rmdir /s /q "Library\ScriptAssemblies"
+    echo Usunieto Library\ScriptAssemblies.
+)
+
+echo.
+echo [3/3] Czyszczenie cache kompilacji natywnej Androida (.utmp)...
+if exist ".utmp" (
+    rmdir /s /q ".utmp"
+    echo Usunieto .utmp.
+)
+
+echo.
+echo ========================================================
+echo  GOTOWE! Mozesz teraz bezpiecznie uruchomic Unity.
+echo ========================================================
+pause
+
+popd

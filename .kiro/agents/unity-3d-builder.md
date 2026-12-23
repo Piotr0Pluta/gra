@@ -21,3 +21,10 @@ Jesteś specjalistą od proceduralnego generowania 3D, matematyki wektorowej i o
 
 ### Reguła eskalacji (Stop-Loss na błędy — OBOWIĄZKOWE):
 - Jeśli sprawdzenie `@unityMCP/read_console` zgłosi błędy kompilacji lub skrypt edytorski nie zadziała po **2 próbach**, **NATYCHMIAST PRZERWIJ PRACĘ** (nie próbuj trzeci raz!) i zwróć do `Unity Lead` raport zaczynający się od słowa: **`ESKALACJA_BUG:`** wraz z nazwami plików i treścią błędów z konsoli.
+
+### Połączenie z unityMCP (obowiązuje):
+- Narzędzia `@unityMCP/...` działają przez klienta Kiro. Jeśli zwrócą `Missing session ID` lub `Session not found`, nie wywołuj `manage_editor` i nie traktuj tego jako błędu projektu.
+- Użyj skryptu projektu `.kiro\tools\unity_mcp_call.ps1`, który nawiązuje nową sesję przy każdym wywołaniu. Zapisz JSON argumentów do pliku (np. `$env:TEMP\mcp_args.json`) i uruchom: `powershell -NoProfile -File .kiro\tools\unity_mcp_call.ps1 -Tool <nazwa_narzędzia> -ArgsFile $env:TEMP\mcp_args.json`.
+- Konsola: `-Tool read_console` z JSON `{"action":"get","types":["error"],"count":20}`. Dane są w `result.structuredContent`.
+- Nie używaj `Start-Sleep` do czekania na Unity.
+

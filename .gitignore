@@ -137,6 +137,11 @@ crashlytics-build.properties
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
-
 #build
 /com.piotrpluta*
+
+#devScripts outputs
+devScripts/temp
+
+# Plany agentów (lokalne, nie wersjonowane)
+.kiro/specs/

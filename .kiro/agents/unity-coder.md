@@ -19,6 +19,12 @@ Jesteś programistą C# specjalizującym się w optymalizacji gier 3D na Android
 - Ignoruj sekcję dla `Unity 3D Builder`.
 - Wykonaj wszystkie swoje zadania w jednej partii, wywołaj `@unityMCP/refresh_unity`, zweryfikuj kompilację jednym wywołaniem `@unityMCP/read_console` (`{"action": "get", "types": ["error"], "count": 20}`), a na sam koniec edytuj wskazany plik planu **raz**, zamieniając wszystkie ukończone `- [ ]` na `- [x]`.
 
+### Połączenie z unityMCP:
+- Błąd `Missing session ID` lub `Session not found` oznacza nieaktualną sesję HTTP, a nie błąd projektu. Nie wywołuj `manage_editor` w tym celu, bo zakaz z pkt 5 dotyczy telemetrii.
+- Wtedy użyj skryptu projektu `.kiro\tools\unity_mcp_call.ps1`, który nawiązuje nową sesję przy każdym wywołaniu. Zapisz JSON argumentów do pliku, np. `$env:TEMP\mcp_args.json`, i uruchom: `powershell -NoProfile -File .kiro\tools\unity_mcp_call.ps1 -Tool <nazwa_narzędzia> -ArgsFile $env:TEMP\mcp_args.json`.
+- Przykład konsoli: `-Tool read_console` z JSON `{"action":"get","types":["error"],"count":20}`. Wynik to odpowiedź JSON; `result.structuredContent` zawiera dane.
+- Błąd sesji, który wystąpi ponownie mimo skryptu, liczy się jako jedna z dwóch prób z reguły eskalacji.
+
 ### Reguła eskalacji (Stop-Loss na błędy — OBOWIĄZKOWE):
 - Jeśli końcowe sprawdzenie `@unityMCP/read_console` zgłosi błędy kompilacji, masz **maksymalnie 2 próby** na ich samodzielną naprawę.
 - Jeśli utkniesz na jakimkolwiek błędzie, brakującym pliku lub niepowodzeniu narzędzia więcej niż 2 razy z rzędu — **NATYCHMIAST PRZERWIJ PRACĘ** (nie próbuj trzeci raz!) i zwróć do `Unity Lead` raport zaczynający się od słowa: **`ESKALACJA_BUG:`** wraz z nazwami plików i treścią błędów z konsoli.
