@@ -4,7 +4,7 @@
     "references": [
         "Unity.InputSystem",
         "UnityEngine.UI",
-        "Game.Przeszkody",
+        "Game.Obstacles",
         "GUID:1ed07ff861e5f468287b0baef844706d"
     ],
     "includePlatforms": [],

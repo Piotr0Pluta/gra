@@ -4,9 +4,9 @@
 TagManager:
   serializedVersion: 3
   tags:
-  - Kamien
+  - Stone
   - Bonus
-  - Pocisk
+  - Projectile
   layers:
   - Default
   - TransparentFX
