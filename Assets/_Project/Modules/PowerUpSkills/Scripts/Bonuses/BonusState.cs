@@ -1,4 +1,5 @@
 using UnityEngine;
+using Game.Progression;
 
 // Current player bonus state: pistol ammunition and remaining time
 // for life protection and track slowdown. Contains all effects
@@ -92,7 +93,8 @@ public class BonusState : MonoBehaviour
 
     public float TrackSpeedMultiplier(bool slowdownActive)
     {
-        return slowdownActive ? BonusLogic.SlowdownMultiplier : 1f;
+        float baseMult = slowdownActive ? BonusLogic.SlowdownMultiplier : 1f;
+        return baseMult * PlayerProfile.Stats.SpeedMultiplier;
     }
 
     void Update()

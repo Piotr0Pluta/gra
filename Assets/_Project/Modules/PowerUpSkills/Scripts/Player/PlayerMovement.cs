@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using Game.Obstacles;
+using Game.Progression;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -28,6 +29,9 @@ public class PlayerMovement : MonoBehaviour
     // Reference to GameMenu for UI protection
     private GameMenu gameMenuCache;
 
+    // Cached multiplier from PlayerProfile
+    private float _speedMultiplier;
+
     void Start()
     {
         Bonuses = GetComponent<BonusState>();
@@ -37,6 +41,9 @@ public class PlayerMovement : MonoBehaviour
         }
 
         gameMenuCache = FindAnyObjectByType<GameMenu>();
+
+        // Cache speed multiplier at start
+        _speedMultiplier = PlayerProfile.Stats.SpeedMultiplier;
 
         ResetState();
     }
@@ -98,7 +105,8 @@ public class PlayerMovement : MonoBehaviour
         }
 
         Vector3 newPos = transform.position;
-        newPos.x = Mathf.Clamp(newPos.x + slideOffset, -roadLimit, roadLimit);
+        float roadLimitWithMult = roadLimit * _speedMultiplier;
+        newPos.x = Mathf.Clamp(newPos.x + slideOffset, -roadLimitWithMult, roadLimitWithMult);
         transform.position = newPos;
 
         // After losing all lives, survival time stops

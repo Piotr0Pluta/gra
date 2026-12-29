@@ -16,6 +16,7 @@ namespace Game.Menu
         [SerializeField] private Button moduleWorldMapButton;
         [SerializeField] private Button modulePowerUpSkillsButton;
         [SerializeField] private Button closeModuleSelectButton;
+        [SerializeField] private Button skateShopButton;
         [SerializeField] private GameObject moduleSelectPanel;
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private Slider volumeSlider;
@@ -41,6 +42,8 @@ namespace Game.Menu
                 modulePowerUpSkillsButton.onClick.AddListener(OnModulePowerUpSkillsClicked);
             if (closeModuleSelectButton != null)
                 closeModuleSelectButton.onClick.AddListener(OnCloseModuleSelectClicked);
+            if (skateShopButton != null)
+                skateShopButton.onClick.AddListener(OnSkateShopClicked);
 
             Time.timeScale = 1f;
 
@@ -77,6 +80,8 @@ namespace Game.Menu
                 modulePowerUpSkillsButton.onClick.RemoveListener(OnModulePowerUpSkillsClicked);
             if (closeModuleSelectButton != null)
                 closeModuleSelectButton.onClick.RemoveListener(OnCloseModuleSelectClicked);
+            if (skateShopButton != null)
+                skateShopButton.onClick.RemoveListener(OnSkateShopClicked);
 
             if (volumeSlider != null)
                 volumeSlider.onValueChanged.RemoveListener(OnVolumeChanged);
@@ -124,6 +129,11 @@ namespace Game.Menu
         void OnModulePowerUpSkillsClicked()
         {
             SceneManager.LoadScene(SceneNames.PowerUpSkills);
+        }
+
+        void OnSkateShopClicked()
+        {
+            SceneManager.LoadScene(SceneNames.SkateShop);
         }
 
         void OnBackClicked()

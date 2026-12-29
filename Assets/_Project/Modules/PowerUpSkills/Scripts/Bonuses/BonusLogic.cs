@@ -1,5 +1,6 @@
 using UnityEngine;
 using Game.Obstacles;
+using Game.Progression;
 
 // Bonus types appearing on the road.
 public enum BonusType
@@ -46,7 +47,9 @@ public static class BonusLogic
 
     public static float TrackSpeed(float baseSpeed, bool slowdownActive)
     {
-        return slowdownActive ? baseSpeed * SlowdownMultiplier : baseSpeed;
+        float profileMult = PlayerProfile.Stats.SpeedMultiplier;
+        float finalSpeed = baseSpeed * profileMult;
+        return slowdownActive ? finalSpeed * SlowdownMultiplier : finalSpeed;
     }
 
     // Check if projectile with given center and radius hit a stone

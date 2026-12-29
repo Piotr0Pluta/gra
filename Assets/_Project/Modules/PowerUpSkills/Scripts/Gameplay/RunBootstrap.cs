@@ -2,6 +2,7 @@ using UnityEngine;
 using Game.Core;
 using Game.Scenery;
 using Game.Obstacles;
+using Game.Progression;
 
 namespace Game.Gameplay
 {
@@ -51,7 +52,7 @@ namespace Game.Gameplay
 
             if (player != null)
             {
-                player.roadLimit = stage.StartSpeed;
+                player.roadLimit = stage.StartSpeed * PlayerProfile.Stats.SpeedMultiplier;
             }
         }
     }
