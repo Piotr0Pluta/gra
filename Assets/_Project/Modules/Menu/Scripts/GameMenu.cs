@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using Game.Core;
+using Game.Obstacles;
 using Game.UI;
 
 // Game Menu with countdown and game over panel.
@@ -13,6 +14,7 @@ public class GameMenu : MonoBehaviour
 {
     private PlayerMovement player;
     private StoneSpawner spawner;
+    private BarrierSpawner barrierSpawner;
     private BonusSpawner bonusSpawner;
     private GameObject overlay;
     private RectTransform buttonRect;
@@ -44,6 +46,7 @@ public class GameMenu : MonoBehaviour
     {
         player = FindAnyObjectByType<PlayerMovement>();
         spawner = FindAnyObjectByType<StoneSpawner>();
+        barrierSpawner = FindAnyObjectByType<BarrierSpawner>();
         bonusSpawner = FindAnyObjectByType<BonusSpawner>();
 
         CreateMenu();
@@ -122,13 +125,13 @@ public class GameMenu : MonoBehaviour
             return;
         }
 
-        if (menuVisible && PointInButton(restartButtonRect, clickPos.Value))
+        if (menuVisible && clickPos != null && PointInButton(restartButtonRect, clickPos.Value))
         {
             StartGame();
             return;
         }
 
-        if (menuVisible && PointInButton(worldMapButtonRect, clickPos.Value))
+        if (menuVisible && clickPos != null && PointInButton(worldMapButtonRect, clickPos.Value))
         {
             GoToMap();
             return;
@@ -464,6 +467,21 @@ public class GameMenu : MonoBehaviour
         overlay.SetActive(false);
         menuVisible = false;
         Time.timeScale = 1f;
+
+        // Reset spawners and player state
+        if (spawner != null)
+        {
+            spawner.Reset();
+        }
+        if (barrierSpawner != null)
+        {
+            barrierSpawner.Reset();
+        }
+        if (player != null)
+        {
+            player.ResetState();
+        }
+
         SceneManager.LoadScene(SceneNames.PowerUpSkills);
     }
 

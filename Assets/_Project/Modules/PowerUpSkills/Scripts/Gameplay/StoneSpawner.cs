@@ -18,6 +18,9 @@ public class StoneSpawner : MonoBehaviour
     [FormerlySerializedAs("konfiguracja")]
     private StoneConfig config;
 
+    [SerializeField]
+    private BarrierSpawner barrierSpawner;
+
     private ObjectPool<Stone>[] pools;
     private float[] cumulativeWeights;
     private PlayerMovement player;
@@ -164,6 +167,16 @@ public class StoneSpawner : MonoBehaviour
 
     private void SpawnStone()
     {
+        // Check gap to barriers
+        if (barrierSpawner != null)
+        {
+            if (!barrierSpawner.IsZRangeFree(zStart, barrierSpawner.MinGapToStoneZ))
+            {
+                // Skip spawn, try next frame
+                return;
+            }
+        }
+
         int variantIndex = StoneLogic.PickVariant(Random.value, cumulativeWeights);
         Stone stone = pools[variantIndex].Get();
         if (stone == null)

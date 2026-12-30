@@ -151,6 +151,7 @@ MonoBehaviour:
   fallbackCatalog: {fileID: 11400000, guid: 8873d0bfeab03b74ca373d7807e35de1, type: 2}
   terrainSpawner: {fileID: 1943891862}
   stoneSpawner: {fileID: 1357000003}
+  barrierSpawner: {fileID: 1805938073}
   player: {fileID: 832017099}
 --- !u!4 &206590149
 Transform:
@@ -304,6 +305,68 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1001 &365927037
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 832017094}
+    m_Modifications:
+    - target: {fileID: 674796564860988411, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_Name
+      value: Skateboard
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+--- !u!4 &365927038 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+  m_PrefabInstance: {fileID: 365927037}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -447,6 +510,8 @@ GameObject:
   - component: {fileID: 832017097}
   - component: {fileID: 832017098}
   - component: {fileID: 832017099}
+  - component: {fileID: 832017101}
+  - component: {fileID: 832017100}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -546,7 +611,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 1.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 365927038}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!114 &832017096
@@ -606,6 +672,32 @@ MonoBehaviour:
   halfPlayerWidth: 0.5
   halfPlayerLength: 0.5
   startingLives: 3
+--- !u!114 &832017100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832017090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c51ba4740e699ef40b0f6223a0666ac9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GRA.Runtime::Game.Player.SkateboardMotor
+  config: {fileID: 11400000, guid: d0ac84b6e9e5d004e96bb10226a13eb0, type: 2}
+--- !u!114 &832017101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832017090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 903b74c671ebf20478d17865781cd1ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GRA.Runtime::Game.Player.SkateGestureInput
+  config: {fileID: 11400000, guid: d0ac84b6e9e5d004e96bb10226a13eb0, type: 2}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -707,9 +799,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnerKamieni
   stoneTag: Kamien
   stoneSpeed: 10
+  obstacleDensity: 1
   zStart: 60
   zDespawn: -4
   config: {fileID: 11400000, guid: e8e9e4bd071f66941bf68f014ca51f4b, type: 2}
+  barrierSpawner: {fileID: 1805938073}
 --- !u!114 &1357000005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -803,6 +897,52 @@ MonoBehaviour:
   treeConfig: {fileID: 11400000, guid: b5c47f4957269c5469923d18099d39a3, type: 2}
   stoneSpawner: {fileID: 1357000003}
   randomClusters: 0
+--- !u!1 &1805938071
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1805938072}
+  - component: {fileID: 1805938073}
+  m_Layer: 0
+  m_Name: BarrierSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1805938072
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805938071}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1805938073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805938071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37911ce13457baa48b717b51977f1778, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GRA.Runtime::Game.Obstacles.BarrierSpawner
+  config: {fileID: 11400000, guid: 5aca6af78c96ce44aacc843f826f5561, type: 2}
+  stoneSpawner: {fileID: 1357000003}
 --- !u!1 &1935360293
 GameObject:
   m_ObjectHideFlags: 0
@@ -975,3 +1115,4 @@ SceneRoots:
   - {fileID: 1680193665}
   - {fileID: 1943891863}
   - {fileID: 206590149}
+  - {fileID: 1805938072}

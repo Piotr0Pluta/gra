@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using Game.Obstacles;
+using Game.Player;
 using Game.Progression;
 
 public class PlayerMovement : MonoBehaviour
@@ -23,27 +24,31 @@ public class PlayerMovement : MonoBehaviour
     public int Points { get; private set; }
     public bool GameOver { get; private set; }
 
-    // Player bonuses (ammo, life protection, track slowdown)
-    public BonusState Bonuses { get; private set; }
-
-    // Reference to GameMenu for UI protection
-    private GameMenu gameMenuCache;
-
-    // Cached multiplier from PlayerProfile
+    // Cached references
+    private BonusState _bonusesCache;
+    private GameMenu _gameMenuCache;
     private float _speedMultiplier;
+
+    // New components
+    private SkateGestureInput _gestureInput;
+    private SkateboardMotor _motor;
 
     void Start()
     {
-        Bonuses = GetComponent<BonusState>();
-        if (Bonuses == null)
+        _bonusesCache = GetComponent<BonusState>();
+        if (_bonusesCache == null)
         {
-            Bonuses = gameObject.AddComponent<BonusState>();
+            _bonusesCache = gameObject.AddComponent<BonusState>();
         }
 
-        gameMenuCache = FindAnyObjectByType<GameMenu>();
+        _gameMenuCache = FindAnyObjectByType<GameMenu>();
 
         // Cache speed multiplier at start
         _speedMultiplier = PlayerProfile.Stats.SpeedMultiplier;
+
+        // Cache new components
+        _gestureInput = GetComponent<SkateGestureInput>();
+        _motor = GetComponent<SkateboardMotor>();
 
         ResetState();
     }
@@ -56,9 +61,21 @@ public class PlayerMovement : MonoBehaviour
         Points = 0;
         GameOver = false;
 
-        if (Bonuses != null)
+        if (_bonusesCache != null)
         {
-            Bonuses.ResetState();
+            _bonusesCache.ResetState();
+        }
+
+        // Reset motor state
+        if (_motor != null)
+        {
+            _motor.ResetState();
+        }
+
+        // Reset gesture input
+        if (_gestureInput != null)
+        {
+            _gestureInput.ResetGesture();
         }
     }
 
@@ -74,6 +91,9 @@ public class PlayerMovement : MonoBehaviour
         Points += BonusLogic.PointsForDestroyedStone(stone);
     }
 
+    public BonusState Bonuses => _bonusesCache;
+    public SkateboardMotor Motor => _motor;
+
     void Update()
     {
         // Skip input if UI is overlaying (home button active)
@@ -87,7 +107,7 @@ public class PlayerMovement : MonoBehaviour
         {
             mousePos = new Vector2(-9999f, -9999f); // out of screen, no UI hit
         }
-        if (gameMenuCache != null && gameMenuCache.IsScreenPointOnMenuUI(mousePos))
+        if (_gameMenuCache != null && _gameMenuCache.IsScreenPointOnMenuUI(mousePos))
         {
             return;
         }
@@ -95,13 +115,35 @@ public class PlayerMovement : MonoBehaviour
         // Player runs in place - only left/right steering
         float slideOffset = 0f;
 
-        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+        // Use SkateGestureInput for horizontal delta
+        if (_gestureInput != null)
         {
-            slideOffset = Touchscreen.current.primaryTouch.delta.ReadValue().x * swipeSensitivity;
+            slideOffset = _gestureInput.HorizontalDelta * swipeSensitivity;
+
+            // Consume jump/crouch requests
+            if (_motor != null)
+            {
+                if (_gestureInput.ConsumeJump())
+                {
+                    _motor.RequestJump();
+                }
+                if (_gestureInput.ConsumeCrouch())
+                {
+                    _motor.RequestCrouch();
+                }
+            }
         }
-        else if (Mouse.current != null && Mouse.current.leftButton.isPressed)
+        else
         {
-            slideOffset = Mouse.current.delta.ReadValue().x * swipeSensitivity;
+            // Fallback to direct input reading (legacy)
+            if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+            {
+                slideOffset = Touchscreen.current.primaryTouch.delta.ReadValue().x * swipeSensitivity;
+            }
+            else if (Mouse.current != null && Mouse.current.leftButton.isPressed)
+            {
+                slideOffset = Mouse.current.delta.ReadValue().x * swipeSensitivity;
+            }
         }
 
         Vector3 newPos = transform.position;
@@ -135,7 +177,7 @@ public class PlayerMovement : MonoBehaviour
                     halfPlayerWidth,
                     halfPlayerLength))
             {
-                bool protection = Bonuses != null && Bonuses.ProtectionActive;
+                bool protection = _bonusesCache != null && _bonusesCache.ProtectionActive;
 
                 if (!protection)
                 {
@@ -149,6 +191,48 @@ public class PlayerMovement : MonoBehaviour
 
                 stone.Release();
                 break;
+            }
+        }
+
+        // Collision with barriers
+        if (_motor != null)
+        {
+            float feetY = _motor.FeetY;
+            float headY = _motor.HeadY;
+
+            for (int i = BarrierRegistry.Active.Count - 1; i >= 0; i--)
+            {
+                Barrier barrier = BarrierRegistry.Active[i];
+                if (barrier == null)
+                {
+                    continue;
+                }
+
+                if (BarrierLogic.IsHit(
+                        barrier.ColliderCenter,
+                        barrier.ColliderSize,
+                        transform.position.x,
+                        transform.position.z,
+                        halfPlayerWidth,
+                        halfPlayerLength,
+                        feetY,
+                        headY))
+                {
+                    bool protection = _bonusesCache != null && _bonusesCache.ProtectionActive;
+
+                    if (!protection)
+                    {
+                        Lives = GameLogic.LoseLife(Lives);
+
+                        if (GameLogic.IsGameOver(Lives))
+                        {
+                            GameOver = true;
+                        }
+                    }
+
+                    barrier.Release();
+                    break;
+                }
             }
         }
     }

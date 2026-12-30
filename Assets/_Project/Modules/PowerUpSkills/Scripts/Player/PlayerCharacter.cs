@@ -1,8 +1,9 @@
 using UnityEngine.Serialization;
 using UnityEngine;
+using Game.Player;
 
 // Assembles visual player character: hides original capsule, builds human skeleton
-// (CharacterBuilder) and attaches run animation (RunnerAnimation).
+// (CharacterBuilder) and attaches skateboard animation (SkaterAnimation).
 // The rest of the game (PlayerMovement, lives, stones) continues to work on the same
 // "Player" object - the character is only a visual layer.
 public class PlayerCharacter : MonoBehaviour
@@ -10,7 +11,7 @@ public class PlayerCharacter : MonoBehaviour
     [FormerlySerializedAs("ukryjKapsule")] public bool hideCapsule = true;
 
     private CharacterModel model;
-    private RunnerAnimation animation;
+    private SkaterAnimation animation;
 
     void Start()
     {
@@ -25,8 +26,8 @@ public class PlayerCharacter : MonoBehaviour
 
         model = CharacterBuilder.Build(transform);
 
-        animation = gameObject.AddComponent<RunnerAnimation>();
-        animation.SetModel(model);
+        animation = gameObject.AddComponent<SkaterAnimation>();
+        animation.Initialize(GetComponent<SkateboardMotor>(), model);
     }
 
     // Access for future, more complex behaviors (jump, turn...)
@@ -35,7 +36,7 @@ public class PlayerCharacter : MonoBehaviour
         return model;
     }
 
-    public RunnerAnimation GetAnimation()
+    public SkaterAnimation GetAnimation()
     {
         return animation;
     }

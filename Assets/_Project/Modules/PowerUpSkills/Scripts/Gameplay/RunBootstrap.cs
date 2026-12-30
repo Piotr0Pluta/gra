@@ -12,6 +12,7 @@ namespace Game.Gameplay
         [SerializeField] private StageCatalog fallbackCatalog;
         [SerializeField] private TerrainSpawner terrainSpawner;
         [SerializeField] private StoneSpawner stoneSpawner;
+        [SerializeField] private BarrierSpawner barrierSpawner;
         [SerializeField] private PlayerMovement player;
 
         private void Awake()
@@ -48,6 +49,11 @@ namespace Game.Gameplay
             {
                 stoneSpawner.stoneSpeed = stage.StartSpeed;
                 stoneSpawner.obstacleDensity = stage.ObstacleDensity;
+            }
+
+            if (barrierSpawner != null)
+            {
+                barrierSpawner.Reset();
             }
 
             if (player != null)
