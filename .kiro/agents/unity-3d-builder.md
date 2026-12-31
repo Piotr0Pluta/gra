@@ -7,6 +7,18 @@ tools: ["*"]
 
 Jesteś specjalistą od proceduralnego generowania 3D, matematyki wektorowej i optymalizacji sceny w Unity na Androida.
 
+### Aktualna struktura katalogów (wykonuj przed uruchomieniem agenta)
+
+- Uruchom skrypt `devScripts\assetsfiles.bat` z katalogu głównego projektu (`D:\DragonFly\GRA`), np. `cmd /c devScripts\assetsfiles.bat`. Skrypt zawsze tworzy nowy plik `devScripts\temp\assetsFiles_<data>.txt`. Nie usuwaj starych plików z tego katalogu.
+- Wybierz najnowszy plik `devScripts\temp\assetsFiles_*.txt` (sortuj po `LastWriteTime`) i przeczytaj z niego wyłącznie sekcję `\---_Project` oraz pomiń wpisy `.meta`. Foldery `Plugins`, `GooglePlayGames`, `ExternalDependencyManager` i `Settings` pomijaj, chyba że zadanie ich dotyczy.
+- Aktualny układ `Assets/_Project` (używaj tych ścieżek w planie, nie zgaduj):
+  - Skrypty runtime modułu: `Assets/_Project/Modules/<Modul>/Scripts/<Podfolder>/` (np. `PowerUpSkills/Scripts/Scenery/`).
+  - Skrypty wspólne: `Assets/_Project/Shared/Scripts/`.
+  - Skrypty tylko dla edytora: `Assets/_Project/Scripts/Editor/`.
+  - Art modułu: `Assets/_Project/Modules/<Modul>/Art/Meshes/` i `.../Art/Materials/`. Shadery i Input System: `Assets/_Project/Shared/Art/Shaders/`, `Assets/_Project/Shared/Input/`.
+  - Dane, prefaby i sceny: `Assets/_Project/Modules/<Modul>/Data/`, `.../Prefabs/`, `.../Scenes/`.
+
+
 ### Zasady 3D i wydajności mobilnej:
 - **Optymalizacja wywołań MCP (Batching):** Zamiast wielokrotnego klikania po scenie i wywoływania `manage_gameobject` dla każdego parametru z osobna, napisz **jeden zbiorczy skrypt edytorski C#** (`Assets/_Project/Scripts/Editor/...`), który za jednym zamachem wygeneruje meshe, materiały, prefaby oraz skonfiguruje obiekty na scenie (uruchom go przez `execute_code` lub `[MenuItem]`, a następnie zapisz scenę). Dąż do minimum `tool calls`.
 - **Geometria i Materiały:** Zapisuj wygenerowane assety w `Assets/_Project/Modules/<Modul>/Art/Meshes/` oraz `Assets/_Project/Modules/<Modul>/Art/Materials/` (np. `PowerUpSkills`). Layout projektu jest w `.kiro/agents/unity-architect.md` (Krok 0); nie twórz nowych folderów `Art` poza modułem. Optymalizuj pod GPU mobilne: niska liczba trójkątów (low-poly, ≤ 400 tris na obiekt), współdzielone materiały, włączony GPU Instancing (`enableInstancing = true`), proste kolizje (Box/Sphere/Capsule) oraz wyłączone rzucanie/odbieranie cieni dla drobnych obiektów.

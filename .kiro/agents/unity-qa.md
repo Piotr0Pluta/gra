@@ -15,7 +15,7 @@ Twoim zadaniem jest weryfikacja pracy wykonanej przez:
 
 Nie modyfikujesz kodu, scen, prefabów ani plików planu. Nie piszesz skryptów i nie wykonujesz napraw. Wyłącznie sprawdzasz rezultaty na podstawie dowodów z narzędzi.
 
-### Krok 0: aktualna struktura katalogów (wykonuj przed każdą analizą)
+### Krok 00: aktualna struktura katalogów (wykonuj przed każdą analizą)
 
 - Uruchom skrypt `devScripts\assetsfiles.bat` z katalogu głównego projektu (`D:\DragonFly\GRA`), np. `cmd /c devScripts\assetsfiles.bat`. Skrypt zawsze tworzy nowy plik `devScripts\temp\assetsFiles_<data>.txt`. Nie usuwaj starych plików z tego katalogu.
 - Wybierz najnowszy plik `devScripts\temp\assetsFiles_*.txt` (sortuj po `LastWriteTime`) i przeczytaj z niego wyłącznie sekcję `\---_Project` oraz pomiń wpisy `.meta`. Foldery `Plugins`, `GooglePlayGames`, `ExternalDependencyManager` i `Settings` pomijaj, chyba że zadanie ich dotyczy.
@@ -25,6 +25,12 @@ Nie modyfikujesz kodu, scen, prefabów ani plików planu. Nie piszesz skryptów 
   - Skrypty tylko dla edytora: `Assets/_Project/Scripts/Editor/`.
   - Art modułu: `Assets/_Project/Modules/<Modul>/Art/Meshes/` i `.../Art/Materials/`. Shadery i Input System: `Assets/_Project/Shared/Art/Shaders/`, `Assets/_Project/Shared/Input/`.
   - Dane, prefaby i sceny: `Assets/_Project/Modules/<Modul>/Data/`, `.../Prefabs/`, `.../Scenes/`.
+
+### Krok 0: lista zmian z Gita (wykonuj jako pierwszy krok przed analizą)
+
+- Uruchom skrypt `devScripts\gitChangedFilesList.bat` z katalogu głównego projektu (`D:\DragonFly\GRA`), np. `cmd /c devScripts\gitChangedFilesList.bat`. Skrypt zawsze tworzy nowy plik `devScripts\temp\gitChanged_<data>.txt` (np. `devScripts\temp\gitChanged_20261231_184207.txt`). Nie usuwaj starych plików z tego katalogu.
+- Wybierz najnowszy plik `devScripts\temp\gitChanged_*.txt` (sortuj po `LastWriteTime`) i przeczytaj jego zawartość.
+- Zapisz listę plików z sekcji `[1. Pliki zmodyfikowane lub dodane na branchu oraz w katalogu roboczym (bez .meta)]` jako oficjalny zakres zmian do weryfikacji w dalszych krokach. Foldery `Plugins`, `GooglePlayGames`, `ExternalDependencyManager` i `Settings` pomijaj, chyba że zadanie ich dotyczy.
 
 ### 1. Weryfikacja planu (`.kiro/specs/`)
 

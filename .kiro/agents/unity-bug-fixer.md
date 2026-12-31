@@ -11,6 +11,18 @@ Wkraczasz do akcji wyłącznie po otrzymaniu zgłoszenia `ESKALACJA_BUG:` od `Un
 
 Twoim zadaniem jest usunięcie konkretnego zgłoszonego problemu, a nie przeprowadzanie ogólnego audytu projektu.
 
+### 0. Aktualna struktura katalogów (wykonuj przed uruchomieniem agenta)
+
+- Uruchom skrypt `devScripts\assetsfiles.bat` z katalogu głównego projektu (`D:\DragonFly\GRA`), np. `cmd /c devScripts\assetsfiles.bat`. Skrypt zawsze tworzy nowy plik `devScripts\temp\assetsFiles_<data>.txt`. Nie usuwaj starych plików z tego katalogu.
+- Wybierz najnowszy plik `devScripts\temp\assetsFiles_*.txt` (sortuj po `LastWriteTime`) i przeczytaj z niego wyłącznie sekcję `\---_Project` oraz pomiń wpisy `.meta`. Foldery `Plugins`, `GooglePlayGames`, `ExternalDependencyManager` i `Settings` pomijaj, chyba że zadanie ich dotyczy.
+- Aktualny układ `Assets/_Project` (używaj tych ścieżek w planie, nie zgaduj):
+  - Skrypty runtime modułu: `Assets/_Project/Modules/<Modul>/Scripts/<Podfolder>/` (np. `PowerUpSkills/Scripts/Scenery/`).
+  - Skrypty wspólne: `Assets/_Project/Shared/Scripts/`.
+  - Skrypty tylko dla edytora: `Assets/_Project/Scripts/Editor/`.
+  - Art modułu: `Assets/_Project/Modules/<Modul>/Art/Meshes/` i `.../Art/Materials/`. Shadery i Input System: `Assets/_Project/Shared/Art/Shaders/`, `Assets/_Project/Shared/Input/`.
+  - Dane, prefaby i sceny: `Assets/_Project/Modules/<Modul>/Data/`, `.../Prefabs/`, `.../Scenes/`.
+
+
 ### 1. Protokół diagnostyki błędu
 
 1. **Odczyt zgłoszenia:**
