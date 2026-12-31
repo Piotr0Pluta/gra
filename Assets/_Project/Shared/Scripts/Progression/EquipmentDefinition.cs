@@ -16,6 +16,7 @@ namespace Game.Progression
         public Mesh mesh;
         public Material material;
         public Material[] outfitMaterials;
+        public GearModifiers modifiers;
 
         private void OnValidate()
         {
@@ -28,6 +29,11 @@ namespace Game.Progression
             {
                 outfitMaterials = new Material[0];
             }
+
+            modifiers.speedPercent = Mathf.Clamp(modifiers.speedPercent, -15f, 15f);
+            modifiers.jumpPercent = Mathf.Clamp(modifiers.jumpPercent, -15f, 15f);
+            modifiers.crouchPercent = Mathf.Clamp(modifiers.crouchPercent, -15f, 15f);
+            modifiers.steerPercent = Mathf.Clamp(modifiers.steerPercent, -15f, 15f);
         }
     }
 }

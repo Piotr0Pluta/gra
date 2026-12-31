@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e72a8eaa78b3e4ab491db15902e791, type: 3}
+  m_Name: Equipment_board_pro
+  m_EditorClassIdentifier: GRA.Runtime::Game.Progression.EquipmentDefinition
+  id: board_pro
+  slot: 2
+  displayName: Pro Scooter
+  icon: {fileID: 0}
+  price: 900
+  requiredPlayerLevel: 7
+  bonusStat: 0
+  bonusValue: 0
+  mesh: {fileID: 4300000, guid: 95211ee0900a9ad41a4063de21632c36, type: 2}
+  material: {fileID: 2100000, guid: 47e4cdacb3dd54042ae7417efcf75bba, type: 2}
+  outfitMaterials: []
+  modifiers:
+    speedPercent: 6
+    jumpPercent: -3
+    crouchPercent: 0
+    steerPercent: 0

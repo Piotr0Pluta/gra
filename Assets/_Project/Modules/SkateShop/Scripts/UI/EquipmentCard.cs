@@ -1,6 +1,7 @@
 using UnityEngine;
 using Game.Progression;
 using UnityEngine.UI;
+using System.Text;
 
 namespace Game.SkateShop.UI
 {
@@ -9,11 +10,20 @@ namespace Game.SkateShop.UI
         [SerializeField] private Image icon;
         [SerializeField] private Text nameText;
         [SerializeField] private Text statusText;
+        [SerializeField] private Text modifiersText;
         [SerializeField] private Button equipButton;
         [SerializeField] private Text equipButtonText;
 
         private EquipmentDefinition _equipment;
         private EquipmentSlot _slot;
+        private string _cachedModifiersLabel;
+
+        private void Awake()
+        {
+            // Podpięcie tylko raz: karty z puli są ponownie inicjalizowane, więc nie w Initialize.
+            if (equipButton != null)
+                equipButton.onClick.AddListener(OnButtonClicked);
+        }
 
         public void Initialize(EquipmentDefinition equipment, EquipmentSlot slot)
         {
@@ -23,7 +33,58 @@ namespace Game.SkateShop.UI
             if (nameText != null)
                 nameText.text = equipment.displayName;
 
+            // Build modifiers label once at initialization
+            BuildModifiersLabel();
+
+            if (modifiersText != null)
+                modifiersText.text = _cachedModifiersLabel;
+
             UpdateStatus();
+        }
+
+        private void BuildModifiersLabel()
+        {
+            if (_equipment == null)
+            {
+                _cachedModifiersLabel = "";
+                return;
+            }
+
+            GearModifiers mod = _equipment.modifiers;
+            StringBuilder sb = new StringBuilder();
+            bool hasAny = false;
+
+            if (mod.speedPercent != 0)
+            {
+                sb.Append(FormatModifier("Speed", mod.speedPercent));
+                hasAny = true;
+            }
+            if (mod.jumpPercent != 0)
+            {
+                if (hasAny) sb.Append("\n");
+                sb.Append(FormatModifier("Jump", mod.jumpPercent));
+                hasAny = true;
+            }
+            if (mod.crouchPercent != 0)
+            {
+                if (hasAny) sb.Append("\n");
+                sb.Append(FormatModifier("Crouch", mod.crouchPercent));
+                hasAny = true;
+            }
+            if (mod.steerPercent != 0)
+            {
+                if (hasAny) sb.Append("\n");
+                sb.Append(FormatModifier("Steer", mod.steerPercent));
+                hasAny = true;
+            }
+
+            _cachedModifiersLabel = hasAny ? sb.ToString() : "";
+        }
+
+        private string FormatModifier(string statName, float value)
+        {
+            string sign = value > 0 ? "+" : "";
+            return $"{statName} {sign}{value:F0}%";
         }
 
         private void OnEnable()
@@ -47,7 +108,6 @@ namespace Game.SkateShop.UI
             if (_equipment == null) return;
 
             PlayerProfileData data = PlayerProfile.Data;
-            ShopCatalog catalog = PlayerProfile.Catalog;
 
             bool isOwned = IsOwned(_equipment.id);
             bool isEquipped = IsEquipped(_equipment);
@@ -68,6 +128,8 @@ namespace Game.SkateShop.UI
                     statusText.text = "EQUIP";
                 else if (isEquipped)
                     statusText.text = "EQUIPPED";
+                else
+                    statusText.text = "$" + _equipment.price;
             }
 
             if (equipButton != null)
@@ -104,12 +166,24 @@ namespace Game.SkateShop.UI
         private bool IsEquipped(EquipmentDefinition eq)
         {
             if (eq == null) return false;
-            if (eq.slot == EquipmentSlot.Hat)
-                return eq.id == PlayerProfile.Data.equippedHat;
-            if (eq.slot == EquipmentSlot.Outfit)
-                return eq.id == PlayerProfile.Data.equippedOutfit;
-            if (eq.slot == EquipmentSlot.Board)
-                return eq.id == PlayerProfile.Data.equippedBoard;
+
+            PlayerProfileData data = PlayerProfile.Data;
+
+            switch (eq.slot)
+            {
+                case EquipmentSlot.Hat:
+                    return eq.id == data.equippedHat;
+                case EquipmentSlot.Shirt:
+                    return eq.id == data.equippedShirt;
+                case EquipmentSlot.Pants:
+                    return eq.id == data.equippedPants;
+                case EquipmentSlot.Shoes:
+                    return eq.id == data.equippedShoes;
+                case EquipmentSlot.Outfit:
+                    return eq.id == data.equippedOutfit;
+                case EquipmentSlot.Board:
+                    return eq.id == data.equippedBoard;
+            }
             return false;
         }
 
@@ -117,7 +191,6 @@ namespace Game.SkateShop.UI
         {
             if (_equipment == null) return;
 
-            PlayerProfileData data = PlayerProfile.Data;
             bool isOwned = IsOwned(_equipment.id);
 
             if (!isOwned)

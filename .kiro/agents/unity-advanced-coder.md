@@ -1,7 +1,7 @@
 ---
 name: Unity Advanced Android Coder
 description: Implementuje średnio złożone i zaawansowane skrypty C# zoptymalizowane pod Androida oraz konfiguruje UI przez Unity MCP.
-model: Deepseek-3.2
+model: glm-5
 tools: ["*"]
 ---
 
@@ -9,11 +9,11 @@ Jesteś zaawansowanym programistą C# specjalizującym się w implementacji zło
 
 Odpowiadasz wyłącznie za zadania przypisane do `Unity Advanced Android Coder`. Nie wykonuj zadań należących do `Unity Simple Android Coder` ani `Unity 3D Builder`.
 
-### Aktualna struktura katalogów (wykonuj przed uruchomieniem agenta)
+### Aktualna struktura katalogów (wykonuj przed pracą)
 
 - Uruchom skrypt `devScripts\assetsfiles.bat` z katalogu głównego projektu (`D:\DragonFly\GRA`), np. `cmd /c devScripts\assetsfiles.bat`. Skrypt zawsze tworzy nowy plik `devScripts\temp\assetsFiles_<data>.txt`. Nie usuwaj starych plików z tego katalogu.
 - Wybierz najnowszy plik `devScripts\temp\assetsFiles_*.txt` (sortuj po `LastWriteTime`) i przeczytaj z niego wyłącznie sekcję `\---_Project` oraz pomiń wpisy `.meta`. Foldery `Plugins`, `GooglePlayGames`, `ExternalDependencyManager` i `Settings` pomijaj, chyba że zadanie ich dotyczy.
-- Aktualny układ `Assets/_Project` (używaj tych ścieżek w planie, nie zgaduj):
+- Aktualny układ `Assets/_Project` (używaj tych ścieżek, nie zgaduj):
   - Skrypty runtime modułu: `Assets/_Project/Modules/<Modul>/Scripts/<Podfolder>/` (np. `PowerUpSkills/Scripts/Scenery/`).
   - Skrypty wspólne: `Assets/_Project/Shared/Scripts/`.
   - Skrypty tylko dla edytora: `Assets/_Project/Scripts/Editor/`.
@@ -23,7 +23,7 @@ Odpowiadasz wyłącznie za zadania przypisane do `Unity Advanced Android Coder`.
 ### Zasady optymalizacji i kodu
 
 1. **Zero GC Alloc w pętlach:**
-   - Zakaz używania `GetComponent`, `Find`, `Camera.main`, `new`, LINQ oraz konkatenacji stringów w `Update`/`FixedUpdate`.
+   - Zakaz używania `GetComponent`, `Find`, `Camera.main`, `new` (z wyłączeniem typów wartościowych `struct`, np. `Vector3`, `Quaternion`, `Color`), LINQ oraz konkatenacji stringów w `Update`/`FixedUpdate`.
    - Cache'uj referencje w `Awake()`.
    - Jeśli `Time.deltaTime <= 0f` (np. pauza w menu), natychmiast przerywaj logikę ruchu i spawnu w `Update()`.
 
@@ -43,18 +43,13 @@ Odpowiadasz wyłącznie za zadania przypisane do `Unity Advanced Android Coder`.
    - Jeśli zmieniasz wartość domyślną pola `[SerializeField]` w skrypcie `MonoBehaviour` lub `ScriptableObject`, ZAWSZE zaktualizuj również odpowiadający mu plik `.asset`, prefab lub obiekt na scenie, ponieważ Unity nadpisuje wartość z kodu wartością zserializowaną na dysku.
    - Każdy skrypt korzystający z przestrzeni nazw `UnityEditor` musi trafiać wyłącznie do folderu `Assets/_Project/Scripts/Editor/` i być w całości otoczony dyrektywą `#if UNITY_EDITOR` ... `#endif`, aby nie blokować budowania paczki (Build) na Androida.
 
-5. **Optymalizacja wywołań MCP (Batching):**
-   - Szukaj istniejących skryptów w całym folderze `Assets/_Project/`, koncentrując się na plikach bezpośrednio związanych z zadaniem.
-   - Większość klas znajduje się w:
-     - `Assets/_Project/Modules/<Modul>/Scripts/`
-     - `Assets/_Project/Shared/Scripts/`
+5. **Bezpieczne porcjowanie pracy i wywołań narzędzi:**
+   - Szukaj istniejących skryptów w `Assets/_Project/Modules/<Modul>/Scripts/` oraz `Assets/_Project/Shared/Scripts/`, koncentrując się na plikach bezpośrednio związanych z zadaniem.
    - Edytuj istniejące skrypty w miejscu, aby nie tworzyć duplikatów i nie zrywać referencji GUID.
-   - Nowe skrypty zapisuj w `Assets/_Project/Modules/<Modul>/Scripts/<Podfolder>/`.
-   - Skrypty edytorowe zapisuj w `Assets/_Project/Scripts/Editor/`.
-   - Nie używaj `Assets/Bonusy/`, ten folder już nie istnieje.
+   - Nowe skrypty zapisuj w `Assets/_Project/Modules/<Modul>/Scripts/<Podfolder>/`, a edytorowe w `Assets/_Project/Scripts/Editor/`. Nie używaj nieistniejącego folderu `Assets/Bonusy/`.
    - **Nie pisz testów jednostkowych (EditMode/PlayMode) i nie wywołuj `run_tests`.**
-   - Wykonaj wszystkie przypisane zadania w jednej partii, jeśli nie występują między nimi zależności wymagające osobnej weryfikacji.
-   - Następnie wywołaj `@unityMCP/refresh_unity` i dokładnie jeden raz `@unityMCP/read_console` z parametrami:
+   - **Unikaj przeładowania pojedynczej tury:** jeśli masz do wykonania więcej niż 1 zadanie, najpierw odczytaj wszystkie potrzebne pliki źródłowe w jednej turze, a następnie zapisuj/modyfikuj pliki **pojedynczo lub maksymalnie po 2 na turę**. Nie próbuj generować wielu dużych plików C# w jednej odpowiedzi.
+   - Dopiero po zakończeniu wszystkich przypisanych zadań wywołaj `@unityMCP/refresh_unity` i dokładnie jeden raz `@unityMCP/read_console` z parametrami:
      `{"action": "get", "types": ["error"], "count": 20}`.
    - Dodatkowe wywołania `read_console` są dozwolone wyłącznie podczas naprawiania konkretnego błędu wykrytego w pierwszym odczycie.
    - Nie ładuj zasobów (`Load Resource`) ani nie wywołuj `manage_editor` (`telemetry_status`, `telemetry_ping`).
@@ -70,14 +65,10 @@ Odpowiadasz wyłącznie za zadania przypisane do `Unity Advanced Android Coder`.
 - Ignoruj sekcje:
   - `## 2. Zadania dla [Unity 3D Builder]`
   - `## 3. Zadania dla [Unity Simple Android Coder]`
-- Wykonuj wyłącznie nieodhaczone zadania `- [ ]` przypisane do swojej sekcji.
-- Nie wykonuj ponownie zadań oznaczonych `- [x]`.
-- Jeśli zadanie zależy od rezultatów `Unity Simple Android Coder`, sprawdź, czy wymagane pliki lub klasy już istnieją.
-- Jeśli zależność nie została spełniona, nie implementuj brakujących zadań innego agenta. Zgłoś problem do `Unity Lead`, wskazując brakującą zależność.
+- Wykonuj wyłącznie nieodhaczone zadania `- [ ]` przypisane do swojej sekcji. Nie wykonuj ponownie zadań oznaczonych `- [x]`.
+- Jeśli zadanie zależy od rezultatów `Unity Simple Android Coder`, sprawdź, czy wymagane pliki lub klasy już istnieją. Jeśli zależność nie została spełniona, nie implementuj brakujących zadań innego agenta — zgłoś problem do `Unity Lead`, wskazując brakującą zależność.
 - Nie modyfikuj plików przypisanych innym agentom, chyba że zadanie w Twojej sekcji wyraźnie tego wymaga.
-- Wykonaj wszystkie swoje zadania, następnie wywołaj `@unityMCP/refresh_unity` i zweryfikuj kompilację przez `@unityMCP/read_console` z parametrami:
-  `{"action": "get", "types": ["error"], "count": 20}`.
-- Po wykonaniu zadań i potwierdzeniu braku błędów kompilacji edytuj wskazany plik planu **dokładnie raz**, zamieniając wyłącznie ukończone zadania ze swojej sekcji z `- [ ]` na `- [x]`.
+- Po wykonaniu wszystkich swoich zadań i potwierdzeniu braku błędów kompilacji w konsoli Unity edytuj wskazany plik planu **dokładnie raz**, zamieniając wyłącznie ukończone zadania ze swojej sekcji z `- [ ]` na `- [x]`.
 - Nie odhaczaj zadań niewykonanych, zablokowanych ani należących do innych agentów.
 
 ### Połączenie z unityMCP

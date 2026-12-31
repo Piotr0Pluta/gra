@@ -4,6 +4,7 @@ using UnityEngine.Serialization;
 using Game.Obstacles;
 using Game.Player;
 using Game.Progression;
+using Game.Data;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -32,6 +33,7 @@ public class PlayerMovement : MonoBehaviour
     private BonusState _bonusesCache;
     private GameMenu _gameMenuCache;
     private float _speedMultiplier;
+    private float _steerMultiplier;
     private StoneSpawner _stoneSpawner;
 
     // Jump window measurement (editor only)
@@ -53,15 +55,43 @@ public class PlayerMovement : MonoBehaviour
 
         _gameMenuCache = FindAnyObjectByType<GameMenu>();
 
-        // Cache speed multiplier at start
+        // Cache speed multiplier at start (PlayerStats * Loadout will be applied later)
         _speedMultiplier = PlayerProfile.Stats.SpeedMultiplier;
+        _steerMultiplier = 1f; // Will be updated by ApplyLoadoutModifiers
 
         // Cache new components
         _gestureInput = GetComponent<SkateGestureInput>();
         _motor = GetComponent<SkateboardMotor>();
+        
+        // Apply loadout modifiers to motor if available
+        if (_motor != null)
+        {
+            LoadoutModifiers modifiers = LoadoutResolver.ComputeModifiers(PlayerProfile.Data, PlayerProfile.Catalog);
+            // Combine with existing PlayerStats
+            _speedMultiplier *= modifiers.Speed;
+            _steerMultiplier = modifiers.Steer;
+            _motor.ApplyLoadoutModifiers(in modifiers);
+        }
+
         _stoneSpawner = FindAnyObjectByType<StoneSpawner>();
 
         ResetState();
+    }
+
+    /// <summary>
+    /// Applies loadout modifiers from equipment, combined with PlayerStats.
+    /// Called once at game start from RunBootstrap or PlayerCharacter.
+    /// </summary>
+    public void ApplyLoadoutModifiers(in LoadoutModifiers modifiers)
+    {
+        // Multiplicative with PlayerStats
+        _speedMultiplier = PlayerProfile.Stats.SpeedMultiplier * modifiers.Speed;
+        _steerMultiplier = modifiers.Steer;
+
+        if (_motor != null)
+        {
+            _motor.ApplyLoadoutModifiers(in modifiers);
+        }
     }
 
     // Called at game start and "Restart" button
@@ -206,7 +236,7 @@ public class PlayerMovement : MonoBehaviour
         // Use SkateGestureInput for horizontal delta
         if (_gestureInput != null)
         {
-            slideOffset = _gestureInput.HorizontalDelta * swipeSensitivity;
+            slideOffset = _gestureInput.HorizontalDelta * swipeSensitivity * _steerMultiplier;
 
             // Consume jump/crouch requests
             if (_motor != null)

@@ -11,6 +11,9 @@ namespace Game.Progression
     {
         Hat,
         Outfit,
-        Board
+        Board,
+        Shirt = 3,
+        Pants,
+        Shoes
     }
 }

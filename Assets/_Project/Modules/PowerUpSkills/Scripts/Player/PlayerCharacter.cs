@@ -1,8 +1,10 @@
-using UnityEngine.Serialization;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Game.Player;
 using Game.Bonuses;
 using Game.Data;
+using Game.Progression;
+using Game.Appearance;
 
 // Assembles visual player character: hides original capsule, binds skinned mesh skeleton
 // from PF_SkaterBody prefab to CharacterModel.
@@ -26,6 +28,15 @@ public class PlayerCharacter : MonoBehaviour
 
     [SerializeField]
     private SkaterAnimationConfig skaterAnimationConfig;
+
+    [SerializeField]
+    private SkaterLoadoutView loadoutView;
+
+    [SerializeField]
+    private MeshFilter boardFilter;
+
+    [SerializeField]
+    private MeshRenderer boardRenderer;
 
     private CharacterModel model;
     private SkaterAnimation animation;
@@ -71,6 +82,12 @@ public class PlayerCharacter : MonoBehaviour
             {
                 Debug.LogError("PlayerCharacter: Failed to bind skater body bones. Animation may not work correctly.");
             }
+
+            // Try to get SkaterLoadoutView from instantiated body if not assigned
+            if (loadoutView == null)
+            {
+                loadoutView = bodyInstance.GetComponentInChildren<SkaterLoadoutView>(true);
+            }
         }
         else
         {
@@ -110,6 +127,42 @@ public class PlayerCharacter : MonoBehaviour
         // Add HatThrower component and configure it
         hatThrower = gameObject.AddComponent<HatThrower>();
         hatThrower.Initialize(hatProjectilePrefab, backpack, animation, hatThrowConfig);
+
+        // Apply loadout (called once at start)
+        ApplyLoadout();
+    }
+
+    /// <summary>
+    /// Resolves and applies equipment loadout to character appearance and movement.
+    /// Called once at game start.
+    /// </summary>
+    private void ApplyLoadout()
+    {
+        // Resolve loadout selection
+        LoadoutSelection selection = new LoadoutSelection();
+        LoadoutResolver.Resolve(PlayerProfile.Data, PlayerProfile.Catalog, ref selection);
+
+        // Apply visual appearance
+        if (loadoutView != null)
+        {
+            if (boardFilter != null && boardRenderer != null)
+            {
+                loadoutView.SetBoardTarget(boardFilter, boardRenderer);
+            }
+
+            loadoutView.Apply(in selection);
+        }
+
+        // Apply modifiers to movement (PlayerMovement combines with PlayerStats)
+        PlayerMovement playerMovement = GetComponent<PlayerMovement>();
+        if (playerMovement != null)
+        {
+            LoadoutModifiers modifiers = LoadoutResolver.ComputeModifiers(in selection);
+            playerMovement.ApplyLoadoutModifiers(in modifiers);
+
+            // Debug log for verification
+            Debug.Log($"[PlayerCharacter] Loadout applied: Speed={modifiers.Speed:F3}, Jump={modifiers.Jump:F3}, Crouch={modifiers.CrouchDuration:F3}, Steer={modifiers.Steer:F3}");
+        }
     }
 
     // Access for future, more complex behaviors (jump, turn...)
@@ -131,5 +184,10 @@ public class PlayerCharacter : MonoBehaviour
     public HatThrower GetHatThrower()
     {
         return hatThrower;
+    }
+
+    public SkaterLoadoutView GetLoadoutView()
+    {
+        return loadoutView;
     }
 }

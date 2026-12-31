@@ -4,6 +4,7 @@ using UnityEngine.Pool;
 using Game.Data;
 using Game.Obstacles;
 using Game.Player;
+using Game.Appearance;
 
 namespace Game.Bonuses
 {
@@ -27,6 +28,9 @@ namespace Game.Bonuses
         [SerializeField]
         private SkaterAnimation skaterAnimation;
 
+        [SerializeField]
+        private SkaterLoadoutView loadoutView;
+
         private PlayerMovement player;
         private SkateGestureInput gestureInput;
         private GameMenu gameMenu;
@@ -38,6 +42,7 @@ namespace Game.Bonuses
         private float releaseDelayTimer;
         private bool waitingForRelease;
         private Transform transformCache;
+        private MeshRenderer hatRendererCache;
 
         // Config fallback values
         private const float DefaultSpeed = 30f;
@@ -90,6 +95,13 @@ namespace Game.Bonuses
             }
             gameMenu = FindAnyObjectByType<GameMenu>();
             stoneSpawner = FindAnyObjectByType<StoneSpawner>();
+
+            // Cache hat renderer from SkaterLoadoutView for hiding during throw
+            loadoutView = GetComponentInChildren<SkaterLoadoutView>(true);
+            if (loadoutView != null)
+            {
+                hatRendererCache = loadoutView.GetComponentInChildren<MeshRenderer>(true);
+            }
 
             int capacity = config != null ? config.PoolDefaultCapacity : DefaultPoolCapacity;
             poolMaxSize = config != null ? config.PoolMaxSize : DefaultPoolMaxSize;

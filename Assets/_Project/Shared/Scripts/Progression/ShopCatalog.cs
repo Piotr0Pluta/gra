@@ -11,5 +11,8 @@ namespace Game.Progression
         public EquipmentDefinition defaultHat;
         public EquipmentDefinition defaultOutfit;
         public EquipmentDefinition defaultBoard;
+        public EquipmentDefinition defaultShirt;
+        public EquipmentDefinition defaultPants;
+        public EquipmentDefinition defaultShoes;
     }
 }

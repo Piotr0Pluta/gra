@@ -367,6 +367,16 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8334630777207550040, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
   m_PrefabInstance: {fileID: 365927037}
   m_PrefabAsset: {fileID: 0}
+--- !u!23 &365927039 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4413184930282649544, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+  m_PrefabInstance: {fileID: 365927037}
+  m_PrefabAsset: {fileID: 0}
+--- !u!33 &365927040 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: 5959221647441237876, guid: f7d3a2c930587a048a119273e558d1f4, type: 3}
+  m_PrefabInstance: {fileID: 365927037}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -573,6 +583,9 @@ MonoBehaviour:
   hatProjectilePrefab: {fileID: 4539969030441294706, guid: 5092769bfadf38c4f93e69f21da03fb3, type: 3}
   hatThrowConfig: {fileID: 11400000, guid: 1f8790f896fff724c8611587d3ce7189, type: 2}
   skaterAnimationConfig: {fileID: 11400000, guid: e971dcffe8acd2e49a509598363eb891, type: 2}
+  loadoutView: {fileID: 0}
+  boardFilter: {fileID: 365927040}
+  boardRenderer: {fileID: 365927039}
 --- !u!114 &832017097
 MonoBehaviour:
   m_ObjectHideFlags: 0

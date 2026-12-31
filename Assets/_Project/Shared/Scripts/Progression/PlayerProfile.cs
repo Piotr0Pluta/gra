@@ -47,9 +47,83 @@ namespace Game.Progression
             if (!_initialized)
             {
                 _data = ProfileStorage.Load();
+                // Migracja jednorazowa z equippedOutfit na nowe sloty
+                if (!string.IsNullOrEmpty(_data.equippedOutfit) && 
+                    string.IsNullOrEmpty(_data.equippedShirt) && 
+                    string.IsNullOrEmpty(_data.equippedPants) && 
+                    string.IsNullOrEmpty(_data.equippedShoes))
+                {
+                    // Ustaw domyślne wartości z katalogu, jeśli istnieje
+                    if (Catalog != null)
+                    {
+                        if (Catalog.defaultShirt != null)
+                            _data.equippedShirt = Catalog.defaultShirt.id;
+                        if (Catalog.defaultPants != null)
+                            _data.equippedPants = Catalog.defaultPants.id;
+                        if (Catalog.defaultShoes != null)
+                            _data.equippedShoes = Catalog.defaultShoes.id;
+                        
+                        // Zapisz zmigrowane dane
+                        Save();
+                    }
+                }
+                // Dodaj domyślne przedmioty z katalogu do ownedItemIds, jeśli ich brak
+                EnsureDefaultItemsOwned();
                 RecalculateStats();
                 _initialized = true;
             }
+        }
+
+        private static void EnsureDefaultItemsOwned()
+        {
+            if (Catalog == null) return;
+
+            bool addedAny = false;
+
+            if (Catalog.defaultHat != null)
+                addedAny |= TryAddOwnedItem(Catalog.defaultHat.id);
+            if (Catalog.defaultOutfit != null)
+                addedAny |= TryAddOwnedItem(Catalog.defaultOutfit.id);
+            if (Catalog.defaultBoard != null)
+                addedAny |= TryAddOwnedItem(Catalog.defaultBoard.id);
+            if (Catalog.defaultShirt != null)
+                addedAny |= TryAddOwnedItem(Catalog.defaultShirt.id);
+            if (Catalog.defaultPants != null)
+                addedAny |= TryAddOwnedItem(Catalog.defaultPants.id);
+            if (Catalog.defaultShoes != null)
+                addedAny |= TryAddOwnedItem(Catalog.defaultShoes.id);
+
+            if (addedAny)
+                Save();
+        }
+
+        private static bool TryAddOwnedItem(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+
+            // Sprawdź czy już istnieje
+            if (_data.ownedItemIds != null)
+            {
+                for (int i = 0; i < _data.ownedItemIds.Length; i++)
+                {
+                    if (_data.ownedItemIds[i] == id)
+                        return false;
+                }
+            }
+
+            // Dodaj nowy element
+            if (_data.ownedItemIds == null)
+            {
+                _data.ownedItemIds = new string[] { id };
+            }
+            else
+            {
+                string[] newOwned = new string[_data.ownedItemIds.Length + 1];
+                Array.Copy(_data.ownedItemIds, newOwned, _data.ownedItemIds.Length);
+                newOwned[_data.ownedItemIds.Length] = id;
+                _data.ownedItemIds = newOwned;
+            }
+            return true;
         }
 
         private static void RecalculateStats()
@@ -116,6 +190,12 @@ namespace Game.Progression
                 return eq.id == _data.equippedOutfit;
             if (eq.slot == EquipmentSlot.Board)
                 return eq.id == _data.equippedBoard;
+            if (eq.slot == EquipmentSlot.Shirt)
+                return eq.id == _data.equippedShirt;
+            if (eq.slot == EquipmentSlot.Pants)
+                return eq.id == _data.equippedPants;
+            if (eq.slot == EquipmentSlot.Shoes)
+                return eq.id == _data.equippedShoes;
             return false;
         }
 
@@ -253,6 +333,12 @@ namespace Game.Progression
                 _data.equippedOutfit = equipment.id;
             else if (equipment.slot == EquipmentSlot.Board)
                 _data.equippedBoard = equipment.id;
+            else if (equipment.slot == EquipmentSlot.Shirt)
+                _data.equippedShirt = equipment.id;
+            else if (equipment.slot == EquipmentSlot.Pants)
+                _data.equippedPants = equipment.id;
+            else if (equipment.slot == EquipmentSlot.Shoes)
+                _data.equippedShoes = equipment.id;
 
             RecalculateStats();
             Save();

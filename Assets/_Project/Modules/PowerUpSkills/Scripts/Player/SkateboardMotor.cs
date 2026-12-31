@@ -1,5 +1,6 @@
 using UnityEngine;
 using Game.Data;
+using Game.Progression;
 
 namespace Game.Player
 {
@@ -29,22 +30,50 @@ namespace Game.Player
         private float _jumpYRange;
         private float _footOffset;
         private float _fastFallSpeed;
+        private float _crouchDuration;
 
         private SkateboardState _state;
+
+        // Loadout modifiers (cached, applied multiplicatively with PlayerStats)
+        private float _loadoutSpeedMult = 1f;
+        private float _loadoutJumpMult = 1f;
+        private float _loadoutCrouchMult = 1f;
+        private float _loadoutSteerMult = 1f;
 
         public SkateboardState State => _state;
         public float FeetY { get; private set; }
         public float HeadY { get; private set; }
 
         /// <summary>
-        /// Duration of jump animation in seconds.
+        /// Duration of jump animation in seconds, affected by loadout.
         /// </summary>
-        public float JumpDuration => config != null ? config.jumpDuration : 0.716f;
+        public float JumpDuration => (config != null ? config.jumpDuration : 0.716f) * _loadoutJumpMult;
 
         /// <summary>
         /// Top surface of the board, relative to the player transform.
         /// </summary>
-        public float BoardTopLocalY => _footOffset + config.boardHeight;
+        public float BoardTopLocalY => _footOffset + (config != null ? config.boardHeight : 0.1347773f);
+
+        /// <summary>
+        /// Applies loadout modifiers multiplicatively.
+        /// </summary>
+        public void ApplyLoadoutModifiers(in LoadoutModifiers modifiers)
+        {
+            _loadoutSpeedMult = modifiers.Speed;
+            _loadoutJumpMult = modifiers.Jump;
+            _loadoutCrouchMult = modifiers.CrouchDuration;
+            _loadoutSteerMult = modifiers.Steer;
+        }
+
+        /// <summary>
+        /// Returns the speed multiplier (PlayerStats * Loadout).
+        /// </summary>
+        public float SpeedMultiplier => _loadoutSpeedMult;
+
+        /// <summary>
+        /// Returns the steer multiplier from loadout.
+        /// </summary>
+        public float SteerMultiplier => _loadoutSteerMult;
 
         public void Awake()
         {
@@ -58,6 +87,7 @@ namespace Game.Player
             _transform = transform;
             _baseY = _transform.position.y;
             _jumpYRange = config.jumpHeight;
+            _crouchDuration = config.crouchDuration;
             CapsuleCollider capsule = GetComponent<CapsuleCollider>();
             _footOffset = capsule != null ? capsule.center.y - capsule.height * 0.5f : -1f;
             _fastFallSpeed = config.fastFallSpeed;
@@ -115,7 +145,9 @@ namespace Game.Player
             else if (_state == SkateboardState.Crouching)
             {
                 // Player stays on the road; the pose and HeadY make the crouch
-                if (Time.time - _crouchStartTime >= config.crouchDuration)
+                // Apply loadout crouch duration multiplier
+                float adjustedCrouchDuration = _crouchDuration * _loadoutCrouchMult;
+                if (Time.time - _crouchStartTime >= adjustedCrouchDuration)
                 {
                     _state = SkateboardState.Riding;
                 }

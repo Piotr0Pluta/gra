@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e72a8eaa78b3e4ab491db15902e791, type: 3}
+  m_Name: Equipment_Outfit_Legacy
+  m_EditorClassIdentifier: GRA.Runtime::Game.Progression.EquipmentDefinition
+  id: outfit_basic
+  slot: 1
+  displayName: Basic Outfit (Legacy)
+  icon: {fileID: 0}
+  price: 0
+  requiredPlayerLevel: 1
+  bonusStat: 0
+  bonusValue: 0
+  mesh: {fileID: 0}
+  material: {fileID: 0}
+  outfitMaterials:
+  - {fileID: 2100000, guid: 5e75088b6af75d940b8d400a361e55ee, type: 2}
+  - {fileID: 2100000, guid: 627eeadda23a6c54989707847d794ba8, type: 2}
+  - {fileID: 2100000, guid: 264bde18cf54f1847afc8f09c7ddacbf, type: 2}
+  modifiers:
+    speedPercent: 0
+    jumpPercent: 0
+    crouchPercent: 0
+    steerPercent: 0

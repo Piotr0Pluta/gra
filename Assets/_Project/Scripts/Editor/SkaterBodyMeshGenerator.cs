@@ -227,7 +227,35 @@ namespace Game.Editor
             mesh.indexFormat = b.Verts.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
             mesh.SetVertices(b.Verts);
             mesh.SetUVs(0, b.Uvs);
-            mesh.SetTriangles(b.Tris, 0);
+            
+            // Zamiast jednego submesha tworzymy 4 submeshe zgodnie z zadaniem A3
+            mesh.subMeshCount = 4;
+            
+            // Podziel trójkąty na 4 submeshe
+            List<int>[] subMeshTriangles = new List<int>[4];
+            for (int i = 0; i < 4; i++)
+            {
+                subMeshTriangles[i] = new List<int>();
+            }
+            
+            // Przypisz każdy trójkąt do odpowiedniego submesha
+            for (int i = 0; i < b.Tris.Count; i += 3)
+            {
+                int subMeshIndex = (int)b.SubMeshIndices[i / 3];
+                if (subMeshIndex >= 0 && subMeshIndex < 4)
+                {
+                    subMeshTriangles[subMeshIndex].Add(b.Tris[i]);
+                    subMeshTriangles[subMeshIndex].Add(b.Tris[i + 1]);
+                    subMeshTriangles[subMeshIndex].Add(b.Tris[i + 2]);
+                }
+            }
+            
+            // Ustaw trójkąty dla każdego submesha
+            for (int i = 0; i < 4; i++)
+            {
+                mesh.SetTriangles(subMeshTriangles[i], i);
+            }
+            
             mesh.boneWeights = b.Weights.ToArray();
 
             Matrix4x4[] bind = new Matrix4x4[rest.Length];
@@ -254,6 +282,13 @@ namespace Game.Editor
             }
             
             mesh.RecalculateBounds();
+            
+            // Logowanie informacji o submesha
+            Debug.Log($"[SkaterBodyMeshGenerator] Mesh_SkaterBody: vertexCount={mesh.vertexCount}, subMeshCount={mesh.subMeshCount}, bounds={mesh.bounds}");
+            for (int i = 0; i < 4; i++)
+            {
+                Debug.Log($"[SkaterBodyMeshGenerator] Submesh {i}: triangleCount={mesh.GetTriangles(i).Length / 3}");
+            }
 
             EditorUtility.SetDirty(mesh);
             AssetDatabase.SaveAssets();
@@ -578,13 +613,24 @@ namespace Game.Editor
         public const int ModePlain = 0;
         public const int ModeFace = 1;
         public const int ModeHair = 2;
+        
+        // Enum dla submeshy zgodnie z zadaniem A3
+        public enum SubMeshType
+        {
+            Skin = 0,    // głowa/ręce
+            Shirt = 1,   // tułów/ramiona  
+            Pants = 2,   // biodra/uda
+            Shoes = 3    // stopy/palce
+        }
 
         public readonly List<Vector3> Verts = new List<Vector3>();
         public readonly List<Vector2> Uvs = new List<Vector2>();
         public readonly List<BoneWeight> Weights = new List<BoneWeight>();
         public readonly List<int> Tris = new List<int>();
+        public readonly List<SubMeshType> SubMeshIndices = new List<SubMeshType>(); // submesh dla każdego trójkąta
 
         private readonly string[] boneNames;
+        private SubMeshType currentSubMesh = SubMeshType.Skin;
 
         public SkaterMeshBuilder(string[] boneNames)
         {
@@ -609,6 +655,41 @@ namespace Game.Editor
         {
             return new Vector2((index % 4 + 0.5f) / 4f, 1f - (index / 4 + 0.5f) / 4f);
         }
+        
+        // Ustaw submesh na podstawie indeksu komórki tekstury
+        public void SetSubMeshFromCell(int cellIndex)
+        {
+            switch (cellIndex)
+            {
+                case CellSkin: // 0 - skóra
+                    currentSubMesh = SubMeshType.Skin;
+                    break;
+                case CellHoodie: // 5 - bluza/kaptur
+                case CellCuff:   // 6 - ściągacz (część ubrania)
+                    currentSubMesh = SubMeshType.Shirt;
+                    break;
+                case CellJeans: // 7 - spodnie
+                    currentSubMesh = SubMeshType.Pants;
+                    break;
+                case CellBoot: // 9 - buty
+                    currentSubMesh = SubMeshType.Shoes;
+                    break;
+                default:
+                    // Domyślnie skóra dla innych komórek (włosy, oczy itp.)
+                    currentSubMesh = SubMeshType.Skin;
+                    break;
+            }
+        }
+        
+        // Wersja dla Vector2 uv
+        public void SetSubMeshFromUV(Vector2 uv)
+        {
+            // Konwertuj UV z powrotem na indeks komórki
+            float x = uv.x * 4f - 0.5f;
+            float y = (1f - uv.y) * 4f - 0.5f;
+            int cellIndex = Mathf.FloorToInt(y) * 4 + Mathf.FloorToInt(x);
+            SetSubMeshFromCell(cellIndex);
+        }
 
         // Dodaje trojkat i obraca kolejnosc wierzcholkow tak, by normalna wskazywala na zewnatrz.
         private void AddTri(int a, int b, int c, Vector3 outward)
@@ -627,7 +708,15 @@ namespace Game.Editor
             Tris.Add(a);
             Tris.Add(b);
             Tris.Add(c);
+            SubMeshIndices.Add(currentSubMesh);
         }
+
+        // Stałe dla indeksów komórek (kopiowane z SkaterBodyMeshGenerator)
+        private const int CellSkin = 0;
+        private const int CellHoodie = 5;
+        private const int CellCuff = 6;
+        private const int CellJeans = 7;
+        private const int CellBoot = 9;
 
         private int AddVertex(Vector3 p, BoneWeight w, Vector2 uv)
         {
@@ -696,6 +785,9 @@ namespace Game.Editor
         // na ostatnich 'blend' metrach (smoothstep). Keys: t wzdluz calej dlugosci, rU i rV promienia.
         public void Tube(Vector3[] pts, int[] bones, float blend, Vector3[] keys, int segs, float spacing, Vector2 uv)
         {
+            // Ustaw odpowiedni submesh na podstawie UV
+            SetSubMeshFromUV(uv);
+            
             int n = pts.Length - 1;
             float[] segLen = new float[n];
             float[] cum = new float[n + 1];
@@ -779,6 +871,9 @@ namespace Game.Editor
         public void Ellipsoid(Vector3 center, Vector3 radii, int segs, int rings, float thetaMin, float thetaMax,
             float phiMin, float phiMax, int bone, Vector2 uv, int mode, float inflate)
         {
+            // Ustaw odpowiedni submesh na podstawie UV
+            SetSubMeshFromUV(uv);
+            
             bool wrap = phiMax - phiMin >= TwoPi - 1e-3f;
             int cols = wrap ? segs : segs + 1;
             float dPhi = (phiMax - phiMin) / segs;

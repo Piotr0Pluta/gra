@@ -14,5 +14,8 @@ namespace Game.Progression
         public string equippedHat;
         public string equippedOutfit;
         public string equippedBoard;
+        public string equippedShirt;
+        public string equippedPants;
+        public string equippedShoes;
     }
 }
