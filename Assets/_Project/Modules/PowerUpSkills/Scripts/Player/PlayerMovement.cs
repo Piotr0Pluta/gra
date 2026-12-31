@@ -18,6 +18,10 @@ public class PlayerMovement : MonoBehaviour
     [FormerlySerializedAs("startoweZycia")]
     public int startingLives = GameLogic.StartingLives;
 
+    // Half length of the board (0.8 m long). Barriers use it instead of halfPlayerLength,
+    // so the Z overlap window matches the board, not the 1.0 m body box.
+    private const float BarrierBoardHalfLength = 0.40f;
+
     // Game state read by HUD, GameMenu and bonus system
     public int Lives { get; private set; }
     public float GameTime { get; private set; }
@@ -28,6 +32,12 @@ public class PlayerMovement : MonoBehaviour
     private BonusState _bonusesCache;
     private GameMenu _gameMenuCache;
     private float _speedMultiplier;
+    private StoneSpawner _stoneSpawner;
+
+    // Jump window measurement (editor only)
+    private Barrier _jumpTargetBarrier;
+    private float _jumpWindowTau;
+    private bool _jumpWindowMeasuring;
 
     // New components
     private SkateGestureInput _gestureInput;
@@ -49,6 +59,7 @@ public class PlayerMovement : MonoBehaviour
         // Cache new components
         _gestureInput = GetComponent<SkateGestureInput>();
         _motor = GetComponent<SkateboardMotor>();
+        _stoneSpawner = FindAnyObjectByType<StoneSpawner>();
 
         ResetState();
     }
@@ -60,6 +71,7 @@ public class PlayerMovement : MonoBehaviour
         GameTime = 0f;
         Points = 0;
         GameOver = false;
+        CoinsCollected = 0;
 
         if (_bonusesCache != null)
         {
@@ -91,8 +103,84 @@ public class PlayerMovement : MonoBehaviour
         Points += BonusLogic.PointsForDestroyedStone(stone);
     }
 
+    // Points for collecting a coin
+    public void AddCoinPoints(Game.Data.CoinConfig coinConfig)
+    {
+        Points = GameLogic.PointsForCoin(Points, coinConfig);
+        CoinsCollected++;
+    }
+
+    public int CoinsCollected { get; private set; }
+
     public BonusState Bonuses => _bonusesCache;
     public SkateboardMotor Motor => _motor;
+
+    [System.Diagnostics.Conditional("UNITY_EDITOR")]
+    private void LogJumpWindowResult(float tau, float speed, bool cleared)
+    {
+        string result = cleared ? "Cleared" : "Hit";
+        Debug.Log($"JumpWindow tau={tau:F3} v={speed:F1} result={result}");
+    }
+
+    private void MeasureJumpWindow()
+    {
+        if (_stoneSpawner == null)
+        {
+            _jumpWindowMeasuring = false;
+            return;
+        }
+
+        // Find nearest barrier in front of player
+        _jumpTargetBarrier = null;
+        float minZ = float.MaxValue;
+        float playerZ = transform.position.z;
+
+        for (int i = 0; i < BarrierRegistry.Active.Count; i++)
+        {
+            Barrier barrier = BarrierRegistry.Active[i];
+            if (barrier == null)
+            {
+                continue;
+            }
+
+            float barrierZ = barrier.transform.position.z;
+            if (barrierZ > playerZ)
+            {
+                float deltaZ = barrierZ - playerZ;
+                if (deltaZ < minZ)
+                {
+                    minZ = deltaZ;
+                    _jumpTargetBarrier = barrier;
+                }
+            }
+        }
+
+        if (_jumpTargetBarrier != null)
+        {
+            float speed = _stoneSpawner.CurrentTrackSpeed();
+            if (speed > 0.1f)
+            {
+                _jumpWindowTau = minZ / speed;
+                _jumpWindowMeasuring = true;
+                return;
+            }
+        }
+
+        _jumpWindowMeasuring = false;
+    }
+
+    private void OnJumpResult(bool cleared)
+    {
+        if (!_jumpWindowMeasuring || _jumpTargetBarrier == null)
+        {
+            return;
+        }
+
+        _jumpWindowMeasuring = false;
+
+        float speed = _stoneSpawner != null ? _stoneSpawner.CurrentTrackSpeed() : 0f;
+        LogJumpWindowResult(_jumpWindowTau, speed, cleared);
+    }
 
     void Update()
     {
@@ -125,6 +213,8 @@ public class PlayerMovement : MonoBehaviour
             {
                 if (_gestureInput.ConsumeJump())
                 {
+                    // Measure jump window (editor only)
+                    MeasureJumpWindow();
                     _motor.RequestJump();
                 }
                 if (_gestureInput.ConsumeCrouch())
@@ -214,7 +304,7 @@ public class PlayerMovement : MonoBehaviour
                         transform.position.x,
                         transform.position.z,
                         halfPlayerWidth,
-                        halfPlayerLength,
+                        BarrierBoardHalfLength,
                         feetY,
                         headY))
                 {
@@ -230,9 +320,33 @@ public class PlayerMovement : MonoBehaviour
                         }
                     }
 
+                    // Jump window: barrier was hit
+                    OnJumpResult(false);
+
                     barrier.Release();
                     break;
                 }
+            }
+        }
+
+        // Jump window: barrier passed (editor only)
+        if (_jumpWindowMeasuring && _jumpTargetBarrier != null)
+        {
+            // Check if barrier is no longer active or is behind player
+            bool barrierPassed = false;
+            for (int i = 0; i < BarrierRegistry.Active.Count; i++)
+            {
+                if (BarrierRegistry.Active[i] == _jumpTargetBarrier)
+                {
+                    barrierPassed = false;
+                    break;
+                }
+                barrierPassed = true;
+            }
+
+            if (barrierPassed)
+            {
+                OnJumpResult(true);
             }
         }
     }

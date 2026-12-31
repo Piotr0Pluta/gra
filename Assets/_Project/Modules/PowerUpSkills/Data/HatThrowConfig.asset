@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e931c267638494cb55cee4e6516030, type: 3}
+  m_Name: HatThrowConfig
+  m_EditorClassIdentifier: GRA.Runtime::Game.Data.HatThrowConfig
+  speed: 30
+  hitRadius: 0.3
+  arcHeight: 0.25
+  spinSpeedDeg: 720
+  despawnZ: 70
+  throwCooldown: 0.25
+  releaseDelay: 0.3
+  poolDefaultCapacity: 8
+  poolMaxSize: 16
+  aimMaxRange: 28
+  aimMinRange: 2
+  aimLateralTolerance: 0.6
+  homingAccel: 25
+  groundDespawnY: -0.2
+  flatArcApex: 0.25

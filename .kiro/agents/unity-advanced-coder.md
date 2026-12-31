@@ -1,7 +1,7 @@
 ---
 name: Unity Advanced Android Coder
 description: Implementuje średnio złożone i zaawansowane skrypty C# zoptymalizowane pod Androida oraz konfiguruje UI przez Unity MCP.
-model: GLM-5
+model: Deepseek-3.2
 tools: ["*"]
 ---
 

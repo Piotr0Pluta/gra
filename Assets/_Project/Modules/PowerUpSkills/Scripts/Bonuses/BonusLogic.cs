@@ -71,6 +71,20 @@ public static class BonusLogic
         return inWidth && inLength;
     }
 
+    // Sphere (projectile center, radius) against an axis-aligned box (stone collider center and size).
+    // Distance from the sphere center to the closest box point is compared with the radius. No allocation.
+    public static bool IsProjectileHit3D(
+        Vector3 projectileCenter,
+        Vector3 stoneCenter,
+        Vector3 stoneSize,
+        float projectileRadius)
+    {
+        float dx = Mathf.Max(0f, Mathf.Abs(projectileCenter.x - stoneCenter.x) - Mathf.Abs(stoneSize.x) * 0.5f);
+        float dy = Mathf.Max(0f, Mathf.Abs(projectileCenter.y - stoneCenter.y) - Mathf.Abs(stoneSize.y) * 0.5f);
+        float dz = Mathf.Max(0f, Mathf.Abs(projectileCenter.z - stoneCenter.z) - Mathf.Abs(stoneSize.z) * 0.5f);
+        return dx * dx + dy * dy + dz * dz <= projectileRadius * projectileRadius;
+    }
+
     // Text on bonus icon timer: remaining full seconds.
     public static string RemainingSecondsText(float remaining)
     {

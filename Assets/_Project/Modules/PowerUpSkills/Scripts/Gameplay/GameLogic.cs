@@ -70,6 +70,15 @@ public static class GameLogic
         return currentPoints + config.variants[variantIndex].points;
     }
 
+    public static int PointsForCoin(int currentPoints, Game.Data.CoinConfig config)
+    {
+        if (config == null)
+        {
+            return currentPoints + 200;
+        }
+        return currentPoints + config.PointsPerCoin;
+    }
+
     public static string PointsText(int currentPoints)
     {
         return "Punkty: " + currentPoints;

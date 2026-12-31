@@ -8,6 +8,8 @@ namespace Game.Obstacles
     /// </summary>
     public static class BarrierLogic
     {
+        private const float TopTolerance = 0.03f;
+
         /// <summary>
         /// Checks if player collides with barrier.
         /// Player AABB in XZ (halfWidth, halfLength) and Y range (feetY, headY).
@@ -32,11 +34,12 @@ namespace Game.Obstacles
                 return false;
             }
 
-            // Y check: barrier crossbar is from Y=1.10 to Y=1.30
+            // Y check: the crossbar spans barrierBottom..barrierTop in world space (spawn Y 0.1 + collider).
+            // Feet must stay 0.03 m below the top edge to count as a hit, so a clean jump is not punished.
             float barrierBottom = barrierCenter.y - barrierSize.y * 0.5f;
             float barrierTop = barrierCenter.y + barrierSize.y * 0.5f;
 
-            bool overlapsY = !(headY < barrierBottom || feetY > barrierTop);
+            bool overlapsY = feetY < barrierTop - TopTolerance && headY > barrierBottom;
 
             return overlapsY;
         }

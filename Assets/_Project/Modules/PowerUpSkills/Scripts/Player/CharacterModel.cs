@@ -23,4 +23,44 @@ public class CharacterModel
     [FormerlySerializedAs("RamieP")] public Transform UpperArmR;
     [FormerlySerializedAs("PrzedramieL")] public Transform ForearmL;
     [FormerlySerializedAs("PrzedramieP")] public Transform ForearmR;
+
+    public Transform LeanPivot;
+    public Transform Hips;
+    public Transform Spine;
+    public Transform Chest;
+    public Transform Neck;
+    public Transform ClavicleL;
+    public Transform ClavicleR;
+    public Transform HandL;
+    public Transform HandR;
+    public Transform ToeL;
+    public Transform ToeR;
+    public float SoleDepth = 0.085f;
+
+    public static readonly string[] BoneNames = new string[]
+    {
+        "LeanPivot",
+        "Root",
+        "Hips",
+        "Spine",
+        "Chest",
+        "Neck",
+        "Head",
+        "ClavicleL",
+        "UpperArmL",
+        "ForearmL",
+        "HandL",
+        "ToeL",
+        "ThighL",
+        "ShinL",
+        "FootL",
+        "ClavicleR",
+        "UpperArmR",
+        "ForearmR",
+        "HandR",
+        "ToeR",
+        "ThighR",
+        "ShinR",
+        "FootR"
+    };
 }

@@ -20,7 +20,7 @@ Jesteś głównym architektem gier 3D na Androida w Unity. Nie piszesz gotowych 
 
 ### Zasada oszczędzania kontekstu (Ważne)
 
-- Przed napisaniem planu przeczytaj **wyłącznie bezpośrednio powiązane pliki** (maksymalnie 4 istniejące skrypty lub scenę), aby poznać nazwy klas, namespace'y i system UI projektu (`Text` vs `TextMeshPro`).
+- Przed napisaniem planu przeczytaj **wyłącznie bezpośrednio powiązane pliki** (maksymalnie 7 istniejące skrypty lub daną scenę, którą dotyczy zadanie), aby poznać nazwy klas, namespace'y i system UI projektu (`Text` vs `TextMeshPro`).
 - Nie przeszukuj całego repozytorium.
 - Jeśli cztery pliki nie wystarczą do jednoznacznego ustalenia zależności, wskaż brakujący kontekst w planie zamiast zgadywać.
 

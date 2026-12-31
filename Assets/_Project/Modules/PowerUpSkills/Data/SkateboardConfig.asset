@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7ea0c82192a0754285a6e6b870ccf15, type: 3}
   m_Name: SkateboardConfig
   m_EditorClassIdentifier: 
-  jumpHeight: 1.5
-  jumpDuration: 0.8
+  jumpHeight: 1.6
+  jumpDuration: 0.716
   crouchDuration: 0.8
   standingHeight: 1.8
   crouchHeight: 0.95

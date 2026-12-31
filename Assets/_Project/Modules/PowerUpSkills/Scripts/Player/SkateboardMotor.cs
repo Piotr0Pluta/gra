@@ -16,6 +16,7 @@ namespace Game.Player
     /// Changes only player Y position (root.position.y), caches base Y in Awake.
     /// Follows zero GC Alloc in Update.
     /// </summary>
+    [DefaultExecutionOrder(-50)]
     public class SkateboardMotor : MonoBehaviour
     {
         [SerializeField]
@@ -34,6 +35,11 @@ namespace Game.Player
         public SkateboardState State => _state;
         public float FeetY { get; private set; }
         public float HeadY { get; private set; }
+
+        /// <summary>
+        /// Duration of jump animation in seconds.
+        /// </summary>
+        public float JumpDuration => config != null ? config.jumpDuration : 0.716f;
 
         /// <summary>
         /// Top surface of the board, relative to the player transform.
